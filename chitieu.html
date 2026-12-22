@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Chi Tiêu - Vũ &amp; Pha</title>
+    <style>
+        /* Reset & Hello Kitty Pink Pastel Design Tokens */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --pink-dark: #db2777;
+            --pink-main: #ec4899;
+            --pink-light: #ff7eb3;
+            --pink-soft: #fce7f3;
+            --pink-border: #fbcfe8;
+            --bg-page: #fff0f6;
+            --bg-card: #ffffff;
+            --text-main: #4a154b;
+            --text-sub: #831843;
+            --text-muted: #9d174d;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --red: #e11d48;
+            --red-soft: #fff1f2;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --radius: 18px;
+            --shadow-sm: 0 2px 10px rgba(236, 72, 153, 0.08);
+            --shadow-md: 0 6px 22px rgba(236, 72, 153, 0.16);
+            --shadow-lg: 0 12px 34px rgba(219, 39, 119, 0.22);
+        }
+
+        html, body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.45;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select, textarea { font-family: inherit; font-size: inherit; }
+        button { cursor: pointer; border: none; background: none; color: inherit; }
+
+        .hidden { display: none !important; }
+        .container { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 14px; }
+        .app-shell { min-height: 100vh; padding-bottom: 96px; }
+
+        /* Buttons & Forms */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 10px 16px; border-radius: 14px; font-weight: 700; font-size: 14px;
+            transition: transform 0.1s, opacity 0.15s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary {
+            background: linear-gradient(135deg, #ff7eb3 0%, #ec4899 55%, #db2777 100%);
+            color: #fff; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+        }
+        .btn-secondary { background: #fff5f9; color: var(--text-main); border: 1.5px solid var(--pink-border); }
+        .btn-danger { background: var(--red); color: #fff; }
+        .btn-success { background: var(--green); color: #fff; }
+        .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 10px; }
+
+        .form-group { margin-bottom: 13px; }
+        .form-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-sub); margin-bottom: 5px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-control {
+            width: 100%; padding: 11px 13px; border: 1.5px solid var(--pink-border);
+            border-radius: 13px; background: #fff; color: var(--text-main); outline: none;
+        }
+        .form-control:focus { border-color: var(--pink-main); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18); }
+
+        /* Auth Screen */
+        .auth-screen {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 20px 16px;
+            background: linear-gradient(155deg, #ff99c8 0%, #ff7eb3 42%, #ec4899 80%, #db2777 100%);
+        }
+        .auth-card {
+            width: 100%; max-width: 390px; background: #fff; border-radius: 26px;
+            padding: 28px 22px; border: 2px solid var(--pink-border); box-shadow: var(--shadow-lg);
+        }
+        .auth-brand { text-align: center; margin-bottom: 20px; }
+        .auth-title { font-size: 22px; font-weight: 800; color: var(--text-main); margin-top: 8px; line-height: 1.25; }
+        .auth-title-sub { display: block; font-size: 19px; color: var(--pink-dark); font-weight: 800; margin-top: 2px; }
+        .auth-note {
+            margin-top: 16px; padding: 11px 12px; background: #fff5f9;
+            border: 1px solid var(--pink-border); border-radius: 13px;
+            font-size: 12.5px; color: var(--text-sub); line-height: 1.5; text-align: center; font-weight: 600;
+        }
+        .alert-error {
+            background: var(--red-soft); color: var(--red); border: 1px solid #fecdd3;
+            padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 12px; font-weight: 600;
+        }
+
+        /* Hero Header */
+        .hero-header {
+            background: linear-gradient(135deg, #ff7eb3 0%, #ec4899 55%, #db2777 100%);
+            color: #fff; padding: 16px 16px 56px;
+            border-bottom-left-radius: 26px; border-bottom-right-radius: 26px;
+        }
+        .hero-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            max-width: 960px; margin: 0 auto;
+        }
+        .hero-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .avatar-circle {
+            width: 44px; height: 44px; border-radius: 50%; background: #fff;
+            border: 2.5px solid #fbcfe8; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .hero-greet { font-size: 12px; opacity: 0.92; }
+        .hero-name { font-size: 15.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .icon-btn-glass {
+            width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.22);
+            color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+        }
+
+        /* Balance Card */
+        .balance-card {
+            background: #fff; border-radius: var(--radius); padding: 16px 18px;
+            margin-top: -40px; box-shadow: var(--shadow-md); border: 1.5px solid var(--pink-border);
+            margin-bottom: 14px; position: relative; overflow: hidden;
+        }
+        .balance-kitty-bg { position: absolute; right: -4px; bottom: -8px; opacity: 0.14; pointer-events: none; }
+        .balance-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: var(--pink-soft); color: var(--pink-dark);
+            font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; margin-bottom: 8px;
+        }
+        .balance-main-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding-bottom: 12px; border-bottom: 1px solid var(--pink-soft); position: relative; z-index: 1;
+        }
+        .balance-amount { font-size: 26px; font-weight: 800; color: var(--text-main); letter-spacing: -0.4px; }
+        .balance-sub-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-top: 10px; font-size: 13px; color: var(--text-sub); position: relative; z-index: 1;
+        }
+
+        /* Cards & Sections */
+        .card {
+            background: #fff; border-radius: var(--radius); padding: 16px;
+            border: 1.5px solid var(--pink-border); box-shadow: var(--shadow-sm); margin-bottom: 14px;
+        }
+        .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .card-title { font-size: 15.5px; font-weight: 800; color: var(--text-main); }
+
+        .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .io-box { padding: 12px; border-radius: 14px; border: 1.5px solid var(--pink-border); background: #fff5f9; }
+        .io-box-label { font-size: 12px; font-weight: 700; color: var(--text-sub); }
+        .io-box-val { font-size: 16px; font-weight: 800; margin-top: 3px; }
+        .val-exp { color: var(--red); }
+        .val-inc { color: var(--green); }
+        .val-trf { color: var(--pink-dark); }
+
+        /* Donut Chart */
+        .donut-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; padding: 6px 0; }
+        .donut-legend { flex: 1; min-width: 190px; display: flex; flex-direction: column; gap: 7px; }
+        .legend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+        .legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+        /* Transaction Rows */
+        .tx-group-card {
+            background: #fff; border-radius: var(--radius); border: 1.5px solid var(--pink-border);
+            box-shadow: var(--shadow-sm); margin-bottom: 12px; overflow: hidden;
+        }
+        .tx-group-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 10px 14px; background: #fff5f9; border-bottom: 1px solid var(--pink-soft);
+        }
+        .tx-date-title { font-size: 13.5px; font-weight: 800; color: var(--text-main); }
+        .tx-date-sub { font-size: 11.5px; color: var(--text-muted); }
+        .tx-row {
+            display: flex; align-items: center; gap: 11px; padding: 11px 14px;
+            border-bottom: 1px solid var(--pink-soft);
+        }
+        .tx-row:last-child { border-bottom: none; }
+        .tx-icon {
+            width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center;
+            justify-content: center; font-size: 19px; flex-shrink: 0; background: var(--pink-soft);
+        }
+        .tx-body { flex: 1; min-width: 0; }
+        .tx-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tx-meta { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+        .tx-right { text-align: right; flex-shrink: 0; }
+        .tx-amt { font-size: 13.5px; font-weight: 800; }
+        .tx-bal-after { font-size: 11px; color: var(--text-sub); margin-top: 1px; }
+        .tx-actions { display: flex; align-items: center; gap: 4px; margin-left: 4px; flex-shrink: 0; }
+
+        /* Debt Person Card */
+        .debt-person-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 13px 14px; border-bottom: 1px solid var(--pink-soft); cursor: pointer;
+            transition: background 0.12s;
+        }
+        .debt-person-row:last-child { border-bottom: none; }
+        .debt-person-row:hover { background: #fff5f9; }
+        .debt-person-stats {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 12px;
+        }
+        .debt-summary-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px;
+        }
+        .debt-sum-box {
+            background: #fff5f9; border: 1px solid var(--pink-border); border-radius: 12px;
+            padding: 8px 10px; text-align: center;
+        }
+        .debt-sum-box small { display: block; font-size: 11px; color: var(--text-sub); font-weight: 700; }
+        .debt-sum-box strong { font-size: 13px; display: block; margin-top: 2px; }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #ff7eb3 0%, #ec4899 55%, #db2777 100%);
+            color: #fff; padding: 14px 16px;
+        }
+        .page-header-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            max-width: 960px; margin: 0 auto;
+        }
+        .page-title { font-size: 17px; font-weight: 800; flex: 1; text-align: center; }
+
+        .pill-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; max-width: 960px; margin: 0 auto; }
+        .pill-tab {
+            padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+            background: rgba(255,255,255,0.2); color: #fff; white-space: nowrap;
+        }
+        .pill-tab.active { background: #fff; color: var(--pink-dark); }
+
+        .acc-item {
+            display: flex; align-items: center; gap: 12px; padding: 13px 16px;
+            border-bottom: 1px solid var(--pink-soft); cursor: pointer; transition: background 0.12s;
+        }
+        .acc-item:last-child { border-bottom: none; }
+        .acc-item:hover { background: #fff5f9; }
+
+        /* More Menu Rows */
+        .more-menu-item {
+            display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+            border-bottom: 1px solid var(--pink-soft); cursor: pointer;
+            transition: background 0.12s; width: 100%; text-align: left;
+        }
+        .more-menu-item:last-child { border-bottom: none; }
+        .more-menu-item:hover { background: #fff5f9; }
+        .more-menu-item:active { background: var(--pink-soft); }
+        .more-arrow { color: var(--text-muted); font-size: 18px; font-weight: 800; flex-shrink: 0; }
+
+        /* Category Tree */
+        .cat-parent { border: 1.5px solid var(--pink-border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+        .cat-parent-row { display: flex; align-items: center; gap: 10px; padding: 11px 13px; background: #fff5f9; }
+        .cat-children { padding: 4px 12px 10px 36px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--pink-soft); }
+        .cat-child-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--pink-soft); }
+
+        /* Floating Pill Bottom Nav */
+        .bottom-nav-wrap {
+            position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 24px); max-width: 480px; z-index: 40;
+        }
+        .bottom-nav {
+            background: linear-gradient(135deg, #ff7eb3 0%, #ec4899 65%, #db2777 100%);
+            border-radius: 999px; padding: 6px 10px;
+            display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr;
+            align-items: center; box-shadow: 0 10px 28px rgba(236, 72, 153, 0.44);
+        }
+        .bnav-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            color: rgba(255,255,255,0.82); padding: 6px 2px; font-size: 10.5px; font-weight: 600;
+        }
+        .bnav-btn.active { color: #fff; font-weight: 800; }
+        .bnav-add {
+            width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--pink-dark);
+            border: 3px solid var(--pink-border); display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 14px rgba(157, 23, 77, 0.22); margin: 0 6px;
+        }
+
+        .fab-acc-detail {
+            position: fixed; right: max(18px, calc(50% - 460px)); bottom: 84px;
+            width: 52px; height: 52px; border-radius: 50%;
+            background: linear-gradient(135deg, #ff7eb3 0%, #ec4899 55%, #db2777 100%);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 22px rgba(236, 72, 153, 0.42); z-index: 35;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(74, 21, 75, 0.42);
+            display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 70;
+        }
+        .modal-card {
+            width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+            background: #fff; border-radius: 22px; padding: 20px; border: 2px solid var(--pink-border);
+            box-shadow: var(--shadow-lg);
+        }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .modal-title { font-size: 17px; font-weight: 800; color: var(--text-main); }
+
+        .type-switch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; background: var(--pink-soft); padding: 4px; border-radius: 13px; margin-bottom: 14px; }
+        .type-btn { padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--text-sub); }
+        .type-btn.active { background: #fff; color: var(--pink-dark); box-shadow: var(--shadow-sm); }
+
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: #fff5f9; border-radius: 12px; margin-bottom: 13px; font-size: 13px; font-weight: 600; }
+        .hint-box { background: var(--amber-soft); border: 1px solid #fde68a; color: #92400e; padding: 9px 11px; border-radius: 11px; font-size: 12px; margin-bottom: 12px; line-height: 1.45; }
+
+        .empty-state { text-align: center; padding: 26px 14px; color: var(--text-muted); font-size: 13.5px; }
+        .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; vertical-align: middle; }
+        .badge-admin { background: #fef3c7; color: #b45309; }
+        .badge-user { background: var(--pink-soft); color: var(--pink-dark); }
+        .badge-skip { background: #f1f5f9; color: #475569; }
+        .badge-lock { background: #fef3c7; color: #92400e; }
+        .badge-done { background: var(--green-soft); color: var(--green); }
+
+        .toast {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+            background: var(--text-main); color: #fff; padding: 10px 18px; border-radius: 999px;
+            font-size: 13px; font-weight: 700; box-shadow: var(--shadow-md); z-index: 99;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Datalist for counterparty auto-suggest -->
+    <datalist id="counterpartyList"></datalist>
+
+    <!-- AUTH SCREEN -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <svg width="96" height="82" viewBox="0 0 120 104" xmlns="http://www.w3.org/2000/svg" aria-label="Hello Kitty">
+                    <path d="M22 46 L16 14 L44 30 Z" fill="#fff" stroke="#4a154b" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M98 46 L104 14 L76 30 Z" fill="#fff" stroke="#4a154b" stroke-width="3.5" stroke-linejoin="round"/>
+                    <ellipse cx="60" cy="60" rx="44" ry="34" fill="#fff" stroke="#4a154b" stroke-width="3.5"/>
+                    <g transform="translate(29,28) rotate(-22)">
+                        <ellipse cx="-14" cy="0" rx="12" ry="9" fill="#ff4d8d" stroke="#4a154b" stroke-width="3"/>
+                        <ellipse cx="14" cy="0" rx="12" ry="9" fill="#ff4d8d" stroke="#4a154b" stroke-width="3"/>
+                        <circle cx="0" cy="0" r="6.5" fill="#ff7eb3" stroke="#4a154b" stroke-width="3"/>
+                    </g>
+                    <ellipse cx="42" cy="61" rx="4" ry="5.5" fill="#4a154b"/>
+                    <ellipse cx="78" cy="61" rx="4" ry="5.5" fill="#4a154b"/>
+                    <ellipse cx="60" cy="68" rx="5" ry="3.8" fill="#facc15" stroke="#4a154b" stroke-width="2"/>
+                    <line x1="8" y1="54" x2="25" y2="57" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
+                    <line x1="6" y1="64" x2="24" y2="64" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
+                    <line x1="9" y1="74" x2="26" y2="71" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
+                    <line x1="112" y1="54" x2="95" y2="57" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
+                    <line x1="114" y1="64" x2="96" y2="64" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
+                    <line x1="111" y1="74" x2="94" y2="71" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
+                <h1 class="auth-title">
+                    Quản Lý Chi Tiêu
+                    <span class="auth-title-sub">Vũ &amp; Pha</span>
+                </h1>
+            </div>
+            <div id="authError" class="alert-error hidden"></div>
+            <form onsubmit="return false;">
+                <div class="form-group">
+                    <label class="form-label" for="loginUser">Tên tài khoản</label>
+                    <input id="loginUser" class="form-control" type="text" placeholder="Nhập tên tài khoản" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="loginPass">Mật khẩu</label>
+                    <input id="loginPass" class="form-control" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:16px;color:var(--text-sub);font-weight:600;">
+                    <input id="loginRemember" type="checkbox" checked> Ghi nhớ đăng nhập
+                </label>
+                <button id="btnLogin" type="button" class="btn btn-primary" style="width:100%;padding:12px;" onclick="App.login()">Đăng nhập</button>
+            </form>
+            <div class="auth-note">
+                Hệ thống nội bộ của Gia đình nhà Gấu
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appShell" class="app-shell hidden">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="viewDashboard">
+            <div class="hero-header">
+                <div class="hero-top">
+                    <div class="hero-user">
+                        <div class="avatar-circle" title="Hello Kitty">
+                            <svg width="32" height="28" viewBox="0 0 120 104" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M22 46 L16 14 L44 30 Z" fill="#fff" stroke="#4a154b" stroke-width="4.5" stroke-linejoin="round"/>
+                                <path d="M98 46 L104 14 L76 30 Z" fill="#fff" stroke="#4a154b" stroke-width="4.5" stroke-linejoin="round"/>
+                                <ellipse cx="60" cy="60" rx="44" ry="34" fill="#fff" stroke="#4a154b" stroke-width="4.5"/>
+                                <g transform="translate(29,28) rotate(-22)">
+                                    <ellipse cx="-14" cy="0" rx="12" ry="9" fill="#ff4d8d" stroke="#4a154b" stroke-width="3.5"/>
+                                    <ellipse cx="14" cy="0" rx="12" ry="9" fill="#ff4d8d" stroke="#4a154b" stroke-width="3.5"/>
+                                    <circle cx="0" cy="0" r="6" fill="#ff7eb3" stroke="#4a154b" stroke-width="3.5"/>
+                                </g>
+                                <ellipse cx="42" cy="61" rx="4.5" ry="6" fill="#4a154b"/>
+                                <ellipse cx="78" cy="61" rx="4.5" ry="6" fill="#4a154b"/>
+                                <ellipse cx="60" cy="69" rx="5.5" ry="4" fill="#facc15"/>
+                            </svg>
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="hero-greet">Xin chào!</div>
+                            <div id="heroName" class="hero-name">Quản trị viên</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="icon-btn-glass" title="Đồng bộ dữ liệu" onclick="App.syncData(true)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="icon-btn-glass" title="Đăng xuất" onclick="App.confirmLogout()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="balance-card">
+                    <div class="balance-kitty-bg">
+                        <svg width="92" height="80" viewBox="0 0 120 104" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22 46 L16 14 L44 30 Z" fill="#fbcfe8" stroke="#ec4899" stroke-width="3.5"/>
+                            <path d="M98 46 L104 14 L76 30 Z" fill="#fbcfe8" stroke="#ec4899" stroke-width="3.5"/>
+                            <ellipse cx="60" cy="60" rx="44" ry="34" fill="#fff" stroke="#ec4899" stroke-width="3.5"/>
+                            <ellipse cx="42" cy="61" rx="4" ry="5.5" fill="#db2777"/>
+                            <ellipse cx="78" cy="61" rx="4" ry="5.5" fill="#db2777"/>
+                            <ellipse cx="60" cy="68" rx="5" ry="3.8" fill="#facc15"/>
+                        </svg>
+                    </div>
+                    <div class="balance-badge">Số dư khả dụng</div>
+                    <div class="balance-main-row">
+                        <div id="dashTotalBalance" class="balance-amount">0 ₫</div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="App.toggleHideBalance()">Ẩn/Hiện</button>
+                    </div>
+                    <div class="balance-sub-row">
+                        <span>Đang gửi tiết kiệm: <strong id="dashSavingTotal">0 ₫</strong></span>
+                        <strong id="dashSyncStatus" style="color:var(--pink-dark);">Đã đồng bộ</strong>
+                    </div>
+                </div>
+
+                <!-- Tình hình Thu - Chi & Donut SVG -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Tình hình thu chi thực</div>
+                        <select id="dashPeriod" class="form-control" style="width:auto;padding:6px 10px;font-size:12.5px;" onchange="App.renderDashboard()">
+                            <option value="month">Tháng này</option>
+                            <option value="prevMonth">Tháng trước</option>
+                            <option value="year">Năm nay</option>
+                            <option value="all">Tất cả</option>
+                        </select>
+                    </div>
+                    <div class="io-grid">
+                        <div class="io-box">
+                            <div class="io-box-label">Chi tiêu</div>
+                            <div id="dashExpense" class="io-box-val val-exp">0 ₫</div>
+                        </div>
+                        <div class="io-box">
+                            <div class="io-box-label">Thu nhập</div>
+                            <div id="dashIncome" class="io-box-val val-inc">0 ₫</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 4px 10px;border-bottom:1px solid var(--pink-soft);margin-bottom:10px;">
+                        <span style="color:var(--text-sub);font-weight:600;">Chênh lệch</span>
+                        <strong id="dashDiff">0 ₫</strong>
+                    </div>
+                    <div id="dashDonut" class="donut-wrap"></div>
+                </div>
+
+                <!-- Thu nợ & Trả nợ -->
+                <div class="card">
+                    <div class="card-header" style="margin-bottom:10px;">
+                        <div class="card-title">Thu nợ &amp; Trả nợ</div>
+                        <button type="button" style="font-size:12.5px;font-weight:700;color:var(--pink-dark);" onclick="App.goToDebtTab()">Chi tiết Sổ Nợ ›</button>
+                    </div>
+                    <div class="io-grid" style="margin-bottom:0;">
+                        <div class="io-box">
+                            <div class="io-box-label">Đang Đi vay (Phải trả)</div>
+                            <div id="dashBorrowTotal" class="io-box-val val-exp">0 ₫</div>
+                            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;width:100%;" onclick="App.openDebtSettleModal('repay')">Trả nợ</button>
+                        </div>
+                        <div class="io-box">
+                            <div class="io-box-label">Đang Cho vay (Phải thu)</div>
+                            <div id="dashLendTotal" class="io-box-val val-inc">0 ₫</div>
+                            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;width:100%;" onclick="App.openDebtSettleModal('collect')">Thu nợ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5 giao dịch gần nhất -->
+                <div class="tx-group-card">
+                    <div class="tx-group-head">
+                        <span class="tx-date-title">Giao dịch gần đây</span>
+                        <button type="button" style="font-size:12.5px;font-weight:700;color:var(--pink-dark);" onclick="App.switchView('history')">Xem tất cả ›</button>
+                    </div>
+                    <div id="dashRecentList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: ACCOUNTS, SAVINGS & DEBT -->
+        <section id="viewAccounts" class="hidden">
+            <div class="page-header">
+                <div class="page-header-row">
+                    <div style="width:36px;"></div>
+                    <div class="page-title">Tài khoản, Sổ tiết kiệm &amp; Nợ</div>
+                    <button id="btnAddAccountTop" type="button" class="icon-btn-glass" title="Thêm ví" onclick="App.openAccountModal()">+</button>
+                </div>
+                <div class="pill-tabs" id="accTypeTabs">
+                    <button type="button" class="pill-tab active" data-accfilter="all" onclick="App.setAccFilter('all', this)">Tất cả ví</button>
+                    <button type="button" class="pill-tab" data-accfilter="cash" onclick="App.setAccFilter('cash', this)">Tiền mặt</button>
+                    <button type="button" class="pill-tab" data-accfilter="bank" onclick="App.setAccFilter('bank', this)">Ngân hàng</button>
+                    <button type="button" class="pill-tab" data-accfilter="credit" onclick="App.setAccFilter('credit', this)">Thẻ tín dụng</button>
+                    <button type="button" class="pill-tab" data-accfilter="investment" onclick="App.setAccFilter('investment', this)">Đầu tư</button>
+                    <button type="button" class="pill-tab" data-accfilter="savings" onclick="App.setAccFilter('savings', this)">Sổ tiết kiệm</button>
+                    <button type="button" class="pill-tab" data-accfilter="debt" onclick="App.setAccFilter('debt', this)">Sổ Nợ</button>
+                </div>
+            </div>
+            <div class="container" style="margin-top:12px;">
+                <div id="accRegularWrap">
+                    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-weight:700;color:var(--text-sub);">Tổng tài sản ròng (các ví)</span>
+                        <strong id="accNetTotal" style="font-size:18px;">0 ₫</strong>
+                    </div>
+                    <div class="card" style="padding:0;overflow:hidden;">
+                        <div id="accListBox"></div>
+                    </div>
+                </div>
+
+                <!-- Savings Tab -->
+                <div id="accSavingsWrap" class="hidden">
+                    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-size:12px;color:var(--text-sub);font-weight:700;">Tổng tiền đang gửi tiết kiệm</div>
+                            <strong id="savingTotalBox" style="font-size:19px;">0 ₫</strong>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="App.openSavingModal()">+ Gửi sổ tiết kiệm</button>
+                    </div>
+                    <div id="savingListBox"></div>
+                </div>
+
+                <!-- Debt Tab (Grouped by Counterparty Person) -->
+                <div id="accDebtWrap" class="hidden">
+                    <div class="io-grid">
+                        <div class="io-box">
+                            <div class="io-box-label">Đang Đi vay (Phải trả)</div>
+                            <div id="debtBorrowTotal" class="io-box-val val-exp">0 ₫</div>
+                        </div>
+                        <div class="io-box">
+                            <div class="io-box-label">Đang Cho vay (Phải thu)</div>
+                            <div id="debtLendTotal" class="io-box-val val-inc">0 ₫</div>
+                        </div>
+                    </div>
+                    <div class="tx-group-card">
+                        <div class="tx-group-head">
+                            <span class="tx-date-title">Sổ Nợ theo từng người</span>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="App.openDebtSettleModal('repay')">Trả nợ</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="App.openDebtSettleModal('collect')">Thu nợ</button>
+                            </div>
+                        </div>
+                        <div id="debtPersonListBox"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2B: ACCOUNT DETAIL -->
+        <section id="viewAccountDetail" class="hidden">
+            <div class="page-header">
+                <div class="page-header-row">
+                    <button type="button" class="icon-btn-glass" onclick="App.switchView('accounts')">←</button>
+                    <div id="accDetailTitle" class="page-title">Chi tiết tài khoản</div>
+                    <div id="accDetailAdminBtns" style="display:flex;gap:6px;"></div>
+                </div>
+            </div>
+            <div class="container" style="margin-top:12px;">
+                <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                    <input id="accDetailSearch" class="form-control" style="flex:1;min-width:160px;padding:8px 12px;" type="text" placeholder="Tìm ghi chú, danh mục, người..." oninput="App.renderAccountDetail()">
+                    <select id="accDetailPeriod" class="form-control" style="width:auto;padding:8px 10px;" onchange="App.renderAccountDetail()">
+                        <option value="all">Toàn bộ thời gian</option>
+                        <option value="month">Tháng này</option>
+                        <option value="prevMonth">Tháng trước</option>
+                        <option value="year">Năm nay</option>
+                    </select>
+                </div>
+                <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-weight:700;color:var(--text-sub);">Số dư hiện tại</span>
+                    <strong id="accDetailBal" style="font-size:20px;">0 ₫</strong>
+                </div>
+                <div class="io-grid">
+                    <div class="io-box">
+                        <div class="io-box-label">Tổng thu (gồm chuyển đến)</div>
+                        <div id="accDetailInc" class="io-box-val val-inc">0 ₫</div>
+                    </div>
+                    <div class="io-box">
+                        <div class="io-box-label">Tổng chi (gồm chuyển đi)</div>
+                        <div id="accDetailExp" class="io-box-val val-exp">0 ₫</div>
+                    </div>
+                </div>
+                <div id="accDetailTxList"></div>
+            </div>
+            <button type="button" class="fab-acc-detail" title="Thêm giao dịch cho ví này" onclick="App.openTxModal(null, App.state.activeAccountId)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+        </section>
+
+        <!-- VIEW 3: HISTORY / REPORT -->
+        <section id="viewHistory" class="hidden">
+            <div class="page-header">
+                <div class="page-header-row">
+                    <div style="width:36px;"></div>
+                    <div class="page-title">Báo cáo &amp; Lịch sử giao dịch</div>
+                    <div style="width:36px;"></div>
+                </div>
+            </div>
+            <div class="container" style="margin-top:12px;">
+                <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                    <input id="histSearch" class="form-control" style="flex:1;min-width:160px;padding:8px 12px;" type="text" placeholder="Tìm ghi chú, danh mục, người..." oninput="App.renderHistory()">
+                    <select id="histType" class="form-control" style="width:auto;padding:8px 10px;" onchange="App.renderHistory()">
+                        <option value="all">Tất cả</option>
+                        <option value="expense">Chi tiền</option>
+                        <option value="income">Thu tiền</option>
+                        <option value="transfer">Chuyển tiền</option>
+                    </select>
+                </div>
+                <div id="histListBox"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: MORE MENU -->
+        <section id="viewMore" class="hidden">
+            <div class="page-header">
+                <div class="page-header-row">
+                    <div style="width:36px;"></div>
+                    <div class="page-title">Khác</div>
+                    <div style="width:36px;"></div>
+                </div>
+            </div>
+            <div class="container" style="margin-top:12px;">
+                <div class="card" style="display:flex;align-items:center;gap:12px;padding:16px;">
+                    <div class="avatar-circle" style="width:52px;height:52px;border-color:var(--pink-main);" title="Hello Kitty">
+                        <svg width="36" height="31" viewBox="0 0 120 104" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22 46 L16 14 L44 30 Z" fill="#fff" stroke="#4a154b" stroke-width="4.5" stroke-linejoin="round"/>
+                            <path d="M98 46 L104 14 L76 30 Z" fill="#fff" stroke="#4a154b" stroke-width="4.5" stroke-linejoin="round"/>
+                            <ellipse cx="60" cy="60" rx="44" ry="34" fill="#fff" stroke="#4a154b" stroke-width="4.5"/>
+                            <g transform="translate(29,28) rotate(-22)">
+                                <ellipse cx="-14" cy="0" rx="12" ry="9" fill="#ff4d8d" stroke="#4a154b" stroke-width="3.5"/>
+                                <ellipse cx="14" cy="0" rx="12" ry="9" fill="#ff4d8d" stroke="#4a154b" stroke-width="3.5"/>
+                                <circle cx="0" cy="0" r="6" fill="#ff7eb3" stroke="#4a154b" stroke-width="3.5"/>
+                            </g>
+                            <ellipse cx="42" cy="61" rx="4.5" ry="6" fill="#4a154b"/>
+                            <ellipse cx="78" cy="61" rx="4.5" ry="6" fill="#4a154b"/>
+                            <ellipse cx="60" cy="69" rx="5.5" ry="4" fill="#facc15"/>
+                        </svg>
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                        <div id="moreUserName" style="font-size:16px;font-weight:800;color:var(--text-main);">Quản trị viên</div>
+                        <div id="moreUserHandle" style="font-size:12.5px;color:var(--text-muted);margin-top:1px;">@admin</div>
+                        <div style="margin-top:4px;"><span id="moreUserRoleBadge" class="badge badge-admin">Admin</span></div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:0;overflow:hidden;">
+                    <button type="button" class="more-menu-item" onclick="App.switchView('categories')">
+                        <div class="tx-icon">🏷️</div>
+                        <div class="tx-body">
+                            <div class="tx-title">Hạng mục thu/chi</div>
+                            <div class="tx-meta">Quản lý danh mục Thu &amp; Chi</div>
+                        </div>
+                        <span class="more-arrow">›</span>
+                    </button>
+                    <button type="button" id="moreAdminUsersItem" class="more-menu-item hidden" onclick="App.switchView('users')">
+                        <div class="tx-icon">👥</div>
+                        <div class="tx-body">
+                            <div class="tx-title">Quản trị tài khoản</div>
+                            <div class="tx-meta">Tạo mới, đổi mật khẩu, phân quyền &amp; xóa user</div>
+                        </div>
+                        <span class="more-arrow">›</span>
+                    </button>
+                    <button type="button" class="more-menu-item" onclick="App.confirmLogout()">
+                        <div class="tx-icon" style="background:var(--red-soft);">🚪</div>
+                        <div class="tx-body">
+                            <div class="tx-title" style="color:var(--red);">Đăng xuất</div>
+                            <div class="tx-meta">Thoát khỏi tài khoản hiện tại</div>
+                        </div>
+                        <span class="more-arrow" style="color:var(--red);">›</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4B: CATEGORIES -->
+        <section id="viewCategories" class="hidden">
+            <div class="page-header">
+                <div class="page-header-row">
+                    <button type="button" class="icon-btn-glass" title="Quay lại" onclick="App.switchView('more')">←</button>
+                    <div class="page-title">Hạng mục Thu / Chi</div>
+                    <button id="btnAddCatTop" type="button" class="icon-btn-glass" title="Thêm hạng mục" onclick="App.openCategoryModal()">+</button>
+                </div>
+                <div class="pill-tabs">
+                    <button id="catTabExp" type="button" class="pill-tab active" onclick="App.setCatTab('expense')">Mục Chi</button>
+                    <button id="catTabInc" type="button" class="pill-tab" onclick="App.setCatTab('income')">Mục Thu</button>
+                </div>
+            </div>
+            <div class="container" style="margin-top:12px;">
+                <div id="catTreeBox"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 4C: ADMIN USERS -->
+        <section id="viewUsers" class="hidden">
+            <div class="page-header">
+                <div class="page-header-row">
+                    <button type="button" class="icon-btn-glass" title="Quay lại" onclick="App.switchView('more')">←</button>
+                    <div class="page-title">Quản trị tài khoản</div>
+                    <button type="button" class="icon-btn-glass" onclick="App.openUserModal()">+</button>
+                </div>
+            </div>
+            <div class="container" style="margin-top:12px;">
+                <div id="usersListBox"></div>
+            </div>
+        </section>
+
+        <!-- BOTTOM NAVIGATION (5 tabs: Tổng quan | Tài khoản | + | Báo cáo | Khác) -->
+        <div class="bottom-nav-wrap">
+            <nav class="bottom-nav">
+                <button type="button" class="bnav-btn active" data-nav="dashboard" onclick="App.switchView('dashboard')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                    <span>Tổng quan</span>
+                </button>
+                <button type="button" class="bnav-btn" data-nav="accounts" onclick="App.switchView('accounts')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 13h2"/></svg>
+                    <span>Tài khoản</span>
+                </button>
+                <button type="button" class="bnav-add" title="Thêm giao dịch" onclick="App.openTxModal()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button type="button" class="bnav-btn" data-nav="history" onclick="App.switchView('history')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                    <span>Báo cáo</span>
+                </button>
+                <button type="button" class="bnav-btn" data-nav="more" onclick="App.switchView('more')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    <span>Khác</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD/EDIT TRANSACTION -->
+    <div id="txModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div id="txModalTitle" class="modal-title">Thêm giao dịch</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('txModal')">Đóng</button>
+            </div>
+            <form onsubmit="return false;">
+                <div class="type-switch">
+                    <button type="button" class="type-btn active" data-txtype="expense" onclick="App.setTxType('expense')">Chi tiền</button>
+                    <button type="button" class="type-btn" data-txtype="income" onclick="App.setTxType('income')">Thu tiền</button>
+                    <button type="button" class="type-btn" data-txtype="transfer" onclick="App.setTxType('transfer')">Chuyển tiền</button>
+                </div>
+                <div id="txCatGroup" class="form-group">
+                    <label class="form-label">Hạng mục (Cha → Con)</label>
+                    <select id="txCategory" class="form-control" onchange="App.onTxCategoryChange()"></select>
+                </div>
+                <div id="txSpecialHint" class="hint-box hidden"></div>
+                <div class="form-group">
+                    <label id="txAmountLabel" class="form-label">Số tiền (VNĐ)</label>
+                    <input id="txAmount" class="form-control" type="number" min="0" placeholder="0">
+                </div>
+                <div id="txCounterpartyGroup" class="form-group">
+                    <label id="txCounterpartyLabel" class="form-label">Chi cho ai</label>
+                    <input id="txCounterparty" class="form-control" type="text" list="counterpartyList" placeholder="Nhập hoặc chọn tên người...">
+                </div>
+                <div class="form-group">
+                    <label id="txAccLabel" class="form-label">Tài khoản / Ví</label>
+                    <select id="txAccount" class="form-control"></select>
+                </div>
+                <div id="txToAccGroup" class="form-group hidden">
+                    <label class="form-label">Đến tài khoản / Ví</label>
+                    <select id="txToAccount" class="form-control"></select>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Ngày</label>
+                        <input id="txDate" class="form-control" type="date">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Giờ (hh:mm)</label>
+                        <input id="txTime" class="form-control" type="time">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ghi chú</label>
+                    <input id="txNote" class="form-control" type="text" placeholder="Nội dung ghi chép...">
+                </div>
+                <label class="toggle-row">
+                    <span>Không tính vào báo cáo Thu/Chi</span>
+                    <input id="txExclude" type="checkbox">
+                </label>
+                <button type="button" class="btn btn-primary" style="width:100%;" onclick="App.saveTx()">Lưu giao dịch</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: DEBT DETAIL BY PERSON -->
+    <div id="debtDetailModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width:540px;">
+            <div class="modal-head">
+                <div id="debtDetailTitle" class="modal-title">Chi tiết công nợ</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('debtDetailModal')">Đóng</button>
+            </div>
+            <div id="debtDetailSummary"></div>
+            <div id="debtDetailQuickBtns" style="display:flex;gap:8px;margin-bottom:12px;"></div>
+            <div class="tx-group-card" style="margin-bottom:0;">
+                <div class="tx-group-head">
+                    <span class="tx-date-title">Lịch sử vay &amp; các đợt trả / thu</span>
+                </div>
+                <div id="debtDetailList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SAVING (NEW DEPOSIT) -->
+    <div id="savingModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div class="modal-title">Gửi sổ tiết kiệm</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('savingModal')">Đóng</button>
+            </div>
+            <form onsubmit="return false;">
+                <div class="hint-box">Tiền chuyển từ ví sang sổ tiết kiệm sẽ làm giảm số dư ví nhưng <strong>không tính vào Chi tiêu</strong>.</div>
+                <div class="form-group">
+                    <label class="form-label">Tên sổ tiết kiệm</label>
+                    <input id="savName" class="form-control" type="text" placeholder="vd: Sổ TCB 6 tháng">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Trích từ tài khoản / ví</label>
+                    <select id="savFromAcc" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Số tiền gốc (VNĐ)</label>
+                    <input id="savPrincipal" class="form-control" type="number" min="1" placeholder="100000000">
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Ngày gửi</label>
+                        <input id="savDate" class="form-control" type="date">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Giờ (hh:mm)</label>
+                        <input id="savTime" class="form-control" type="time">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lãi suất / Kỳ hạn (ghi chú)</label>
+                    <input id="savNote" class="form-control" type="text" placeholder="vd: 5.5%/năm - 6 tháng">
+                </div>
+                <button type="button" class="btn btn-primary" style="width:100%;" onclick="App.saveSaving()">Xác nhận gửi tiết kiệm</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: SETTLE SAVING -->
+    <div id="settleModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div class="modal-title">Tất toán sổ tiết kiệm</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('settleModal')">Đóng</button>
+            </div>
+            <form onsubmit="return false;">
+                <div id="settleInfo" class="hint-box"></div>
+                <div class="form-group">
+                    <label class="form-label">Nhận về tài khoản / ví</label>
+                    <select id="settleToAcc" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tổng tiền thực nhận (Gốc + Lãi, VNĐ)</label>
+                    <input id="settleTotal" class="form-control" type="number" min="1" placeholder="0">
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Ngày tất toán</label>
+                        <input id="settleDate" class="form-control" type="date">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Giờ (hh:mm)</label>
+                        <input id="settleTime" class="form-control" type="time">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-success" style="width:100%;" onclick="App.confirmSettleSaving()">Hoàn tất tất toán</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: DEBT SETTLE (REPAY / COLLECT) -->
+    <div id="debtModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div id="debtModalTitle" class="modal-title">Trả nợ</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('debtModal')">Đóng</button>
+            </div>
+            <form onsubmit="return false;">
+                <div id="debtRefHint" class="hint-box hidden"></div>
+                <div class="form-group">
+                    <label id="debtPersonLabel" class="form-label">Trả cho ai (Tên người)</label>
+                    <input id="debtPerson" class="form-control" type="text" list="counterpartyList" placeholder="Nhập hoặc chọn tên người...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Số tiền đợt này (VNĐ)</label>
+                    <input id="debtAmount" class="form-control" type="number" min="1" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label id="debtAccLabel" class="form-label">Tài khoản thực hiện</label>
+                    <select id="debtAcc" class="form-control"></select>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Ngày</label>
+                        <input id="debtDate" class="form-control" type="date">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Giờ (hh:mm)</label>
+                        <input id="debtTime" class="form-control" type="time">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ghi chú</label>
+                    <input id="debtNote" class="form-control" type="text" placeholder="vd: Trả nợ đợt 1...">
+                </div>
+                <button type="button" class="btn btn-primary" style="width:100%;" onclick="App.saveDebtSettle()">Xác nhận</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ACCOUNT -->
+    <div id="accModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div id="accModalTitle" class="modal-title">Thêm tài khoản</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('accModal')">Đóng</button>
+            </div>
+            <form onsubmit="return false;">
+                <div class="form-group">
+                    <label class="form-label">Tên tài khoản</label>
+                    <input id="accName" class="form-control" type="text" placeholder="vd: Techcombank, Tiền mặt">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Loại tài khoản</label>
+                    <select id="accType" class="form-control">
+                        <option value="cash">Tiền mặt</option>
+                        <option value="bank">Ngân hàng</option>
+                        <option value="credit">Thẻ tín dụng</option>
+                        <option value="investment">Đầu tư</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Số dư ban đầu (VNĐ)</label>
+                    <input id="accInitBal" class="form-control" type="number" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ghi chú (không bắt buộc)</label>
+                    <input id="accNote" class="form-control" type="text" placeholder="VD: Số TK 1903... hoặc ghi chú thêm">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Biểu tượng (Emoji)</label>
+                    <input id="accIcon" class="form-control" type="text" value="💳">
+                </div>
+                <button type="button" class="btn btn-primary" style="width:100%;" onclick="App.saveAccount()">Lưu tài khoản</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CATEGORY -->
+    <div id="catModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div id="catModalTitle" class="modal-title">Thêm hạng mục</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('catModal')">Đóng</button>
+            </div>
+            <form onsubmit="return false;">
+                <div class="form-group">
+                    <label class="form-label">Loại</label>
+                    <select id="catType" class="form-control" onchange="App.populateParentCatSelect()">
+                        <option value="expense">Mục Chi</option>
+                        <option value="income">Mục Thu</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hạng mục cha (để trống nếu là hạng mục cha)</label>
+                    <select id="catParent" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tên hạng mục</label>
+                    <input id="catName" class="form-control" type="text" placeholder="vd: Sữa tã">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Biểu tượng (Emoji)</label>
+                    <input id="catIcon" class="form-control" type="text" value="🎀">
+                </div>
+                <button type="button" class="btn btn-primary" style="width:100%;" onclick="App.saveCategory()">Lưu hạng mục</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADMIN USER -->
+    <div id="userModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div id="userModalTitle" class="modal-title">Tạo tài khoản mới</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('userModal')">Đóng</button>
+            </div>
+            <form onsubmit="return false;">
+                <div class="form-group">
+                    <label class="form-label">Username (viết liền, không dấu)</label>
+                    <input id="uUsername" class="form-control" type="text" placeholder="vd: user001">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tên hiển thị</label>
+                    <input id="uDisplayName" class="form-control" type="text" placeholder="vd: Nguyễn Văn A">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu (bỏ trống nếu giữ nguyên khi sửa)</label>
+                    <input id="uPassword" class="form-control" type="password" placeholder="Nhập mật khẩu">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Quyền hạn</label>
+                    <select id="uRole" class="form-control">
+                        <option value="user">User (Xem chung &amp; thêm giao dịch)</option>
+                        <option value="admin">Admin (Toàn quyền)</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-primary" style="width:100%;" onclick="App.saveUser()">Lưu tài khoản</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRM -->
+    <div id="confirmModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width:360px;text-align:center;">
+            <div id="confirmMsg" style="font-size:15px;font-weight:700;margin-bottom:18px;">Bạn có chắc muốn xóa?</div>
+            <div style="display:flex;gap:10px;">
+                <button type="button" class="btn btn-secondary" style="flex:1;" onclick="App.closeModal('confirmModal')">Hủy</button>
+                <button type="button" class="btn btn-danger" style="flex:1;" id="confirmOkBtn">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FIREBASE_URL = 'https://chi-tieu-2c79f-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+        const App = (function () {
+            const SESSION_KEY = 'hk_expense_session_v1';
+            const CHART_COLORS = ['#ec4899', '#ff7eb3', '#f59e0b', '#10b981', '#8b5cf6', '#0ea5e9', '#64748b'];
+
+            // Locked system category IDs (chỉ khóa xóa bên trong tab Danh mục)
+            const SYS_ADJ_DEC = 'sys_adj_dec';
+            const SYS_ADJ_INC = 'sys_adj_inc';
+            const SYS_BORROW = 'sys_borrow';
+            const SYS_LEND = 'sys_lend';
+            const SYS_REPAY = 'sys_repay';
+            const SYS_COLLECT = 'sys_collect';
+            const SYS_SAV_OUT = 'sys_sav_out';
+            const SYS_SAV_IN = 'sys_sav_in';
+            const SYS_SAV_INT = 'sys_sav_int';
+
+            const SYSTEM_CATEGORY_IDS = new Set([
+                SYS_ADJ_DEC, SYS_ADJ_INC, SYS_BORROW, SYS_LEND,
+                SYS_REPAY, SYS_COLLECT, SYS_SAV_OUT, SYS_SAV_IN, SYS_SAV_INT
+            ]);
+
+            const state = {
+                user: null,
+                accounts: {},
+                categories: {},
+                transactions: {},
+                savings: {},
+                users: {},
+                view: 'dashboard',
+                accFilter: 'all',
+                activeAccountId: null,
+                activeDebtPersonKey: null,
+                catTab: 'expense',
+                hideBalance: false,
+                txType: 'expense',
+                editingTxId: null,
+                editingAccId: null,
+                editingCatId: null,
+                editingUsername: null,
+                settlingSavingId: null,
+                debtMode: 'repay',
+                expandedCats: {}
+            };
+
+            function escapeHtml(s) {
+                return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function fmtMoney(n) {
+                const v = Math.round(Number(n) || 0);
+                return v.toLocaleString('vi-VN') + ' ₫';
+            }
+
+            function todayStr() {
+                const d = new Date();
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            }
+
+            function nowTimeStr() {
+                const d = new Date();
+                return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            }
+
+            function txDateTimeKey(t) {
+                return (t.date || '0000-00-00') + ' ' + (t.time || '00:00');
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(showToast._t);
+                showToast._t = setTimeout(function () { el.classList.add('hidden'); }, 2400);
+            }
+
+            function isAdmin() { return !!(state.user && state.user.role === 'admin'); }
+
+            async function sha256(str) {
+                try {
+                    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+                    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+                } catch (e) {
+                    return str;
+                }
+            }
+
+            async function fbFetch(path, options) {
+                const res = await fetch(FIREBASE_URL + path, options || {});
+                if (!res.ok) throw new Error('Firebase HTTP ' + res.status);
+                return res.json();
+            }
+
+            function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+            function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+            function confirmAction(msg, onOk) {
+                document.getElementById('confirmMsg').textContent = msg;
+                document.getElementById('confirmOkBtn').onclick = function () { closeModal('confirmModal'); onOk(); };
+                openModal('confirmModal');
+            }
+
+            function saveSession(user, remember) {
+                try {
+                    const data = JSON.stringify({ username: user.username, displayName: user.displayName, role: user.role });
+                    if (remember) localStorage.setItem(SESSION_KEY, data);
+                    else sessionStorage.setItem(SESSION_KEY, data);
+                } catch (e) {}
+            }
+
+            function loadSession() {
+                try {
+                    const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) { return null; }
+            }
+
+            function clearSession() {
+                try {
+                    localStorage.removeItem(SESSION_KEY);
+                    sessionStorage.removeItem(SESSION_KEY);
+                } catch (e) {}
+            }
+
+            function getSystemCategories() {
+                return {
+                    sys_adj_dec: { id: SYS_ADJ_DEC, name: 'Điều chỉnh số dư giảm', type: 'expense', parentId: '', icon: '📉', system: true },
+                    sys_adj_inc: { id: SYS_ADJ_INC, name: 'Điều chỉnh số dư tăng', type: 'income', parentId: '', icon: '📈', system: true },
+                    sys_borrow: { id: SYS_BORROW, name: 'Đi vay', type: 'income', parentId: '', icon: '💰', system: true },
+                    sys_lend: { id: SYS_LEND, name: 'Cho vay', type: 'expense', parentId: '', icon: '🤝', system: true },
+                    sys_repay: { id: SYS_REPAY, name: 'Trả nợ', type: 'expense', parentId: '', icon: '💸', system: true },
+                    sys_collect: { id: SYS_COLLECT, name: 'Thu nợ', type: 'income', parentId: '', icon: '🪙', system: true },
+                    sys_sav_out: { id: SYS_SAV_OUT, name: 'Gửi sổ tiết kiệm', type: 'expense', parentId: '', icon: '🏦', system: true },
+                    sys_sav_in: { id: SYS_SAV_IN, name: 'Nhận gốc tiết kiệm', type: 'income', parentId: '', icon: '🏦', system: true },
+                    sys_sav_int: { id: SYS_SAV_INT, name: 'Lãi tiết kiệm', type: 'income', parentId: '', icon: '✨', system: true }
+                };
+            }
+
+            async function ensureAdminAndDefaults() {
+                const users = (await fbFetch('/users.json')) || {};
+                if (!users.admin) {
+                    const hash = await sha256('Admin@2026');
+                    const adminObj = {
+                        username: 'admin', displayName: 'Quản trị viên',
+                        passwordHash: hash, role: 'admin', createdAt: new Date().toISOString()
+                    };
+                    await fbFetch('/users/admin.json', { method: 'PUT', body: JSON.stringify(adminObj) });
+                    users.admin = adminObj;
+                }
+                state.users = users;
+
+                let accounts = (await fbFetch('/workspace/accounts.json')) || {};
+                if (!Object.keys(accounts).length) {
+                    accounts = {
+                        acc_cash: { id: 'acc_cash', name: 'Tiền mặt', type: 'cash', initialBalance: 0, icon: '💵' },
+                        acc_bank: { id: 'acc_bank', name: 'Ngân hàng', type: 'bank', initialBalance: 0, icon: '🏦' },
+                        acc_credit: { id: 'acc_credit', name: 'Thẻ tín dụng', type: 'credit', initialBalance: 0, icon: '💳' },
+                        acc_invest: { id: 'acc_invest', name: 'Đầu tư', type: 'investment', initialBalance: 0, icon: '📈' }
+                    };
+                    await fbFetch('/workspace/accounts.json', { method: 'PUT', body: JSON.stringify(accounts) });
+                }
+                state.accounts = accounts;
+
+                let categories = (await fbFetch('/workspace/categories.json')) || {};
+                if (!Object.keys(categories).length) {
+                    categories = Object.assign({
+                        c_food: { id: 'c_food', name: 'Ăn uống', type: 'expense', parentId: '', icon: '🍜' },
+                        c_kid: { id: 'c_kid', name: 'Con cái', type: 'expense', parentId: '', icon: '👶' },
+                        c_kid_milk: { id: 'c_kid_milk', name: 'Sữa tã', type: 'expense', parentId: 'c_kid', icon: '🍼' },
+                        c_kid_food: { id: 'c_kid_food', name: 'Ăn uống', type: 'expense', parentId: 'c_kid', icon: '🥣' },
+                        c_kid_edu: { id: 'c_kid_edu', name: 'Học hành', type: 'expense', parentId: 'c_kid', icon: '📚' },
+                        c_kid_ins: { id: 'c_kid_ins', name: 'Bảo hiểm', type: 'expense', parentId: 'c_kid', icon: '🛡️' },
+                        c_kid_med: { id: 'c_kid_med', name: 'Khám bệnh', type: 'expense', parentId: 'c_kid', icon: '🏥' },
+                        c_shop: { id: 'c_shop', name: 'Mua sắm', type: 'expense', parentId: '', icon: '🛍️' },
+                        c_sal: { id: 'c_sal', name: 'Lương', type: 'income', parentId: '', icon: '💰' },
+                        c_bonus: { id: 'c_bonus', name: 'Thưởng', type: 'income', parentId: '', icon: '🎁' }
+                    }, getSystemCategories());
+                    await fbFetch('/workspace/categories.json', { method: 'PUT', body: JSON.stringify(categories) });
+                } else {
+                    const sys = getSystemCategories();
+                    const patch = {};
+                    let needPatch = false;
+                    Object.keys(sys).forEach(function (k) {
+                        if (!categories[k]) {
+                            categories[k] = sys[k];
+                            patch[k] = sys[k];
+                            needPatch = true;
+                        }
+                    });
+                    if (needPatch) {
+                        await fbFetch('/workspace/categories.json', { method: 'PATCH', body: JSON.stringify(patch) });
+                    }
+                }
+                state.categories = categories;
+                state.expandedCats.c_kid = true;
+            }
+
+            async function syncData(notify) {
+                try {
+                    const [accs, cats, txs, savs] = await Promise.all([
+                        fbFetch('/workspace/accounts.json'),
+                        fbFetch('/workspace/categories.json'),
+                        fbFetch('/workspace/transactions.json'),
+                        fbFetch('/workspace/savings.json')
+                    ]);
+                    state.accounts = accs || {};
+                    const sys = getSystemCategories();
+                    state.categories = Object.assign({}, sys, cats || {});
+                    state.transactions = txs || {};
+                    state.savings = savs || {};
+                    if (isAdmin()) state.users = (await fbFetch('/users.json')) || {};
+                    document.getElementById('dashSyncStatus').textContent = 'Đã đồng bộ';
+                    updateCounterpartyDatalist();
+                    renderAll();
+                    if (state.activeDebtPersonKey && !document.getElementById('debtDetailModal').classList.contains('hidden')) {
+                        renderDebtDetailModal(state.activeDebtPersonKey);
+                    }
+                    if (notify) showToast('Đã đồng bộ dữ liệu!');
+                } catch (e) {
+                    document.getElementById('dashSyncStatus').textContent = 'Lỗi kết nối';
+                    showToast('Không thể kết nối Firebase!');
+                }
+            }
+
+            function updateCounterpartyDatalist() {
+                const names = new Set();
+                Object.keys(state.transactions).forEach(function (id) {
+                    const cp = (state.transactions[id].counterparty || '').trim();
+                    if (cp) names.add(cp);
+                });
+                const dl = document.getElementById('counterpartyList');
+                if (dl) {
+                    dl.innerHTML = Array.from(names).sort().map(function (n) {
+                        return '<option value="' + escapeHtml(n) + '">';
+                    }).join('');
+                }
+            }
+
+            async function login() {
+                const errEl = document.getElementById('authError');
+                errEl.classList.add('hidden');
+                const username = document.getElementById('loginUser').value.trim().toLowerCase();
+                const pass = document.getElementById('loginPass').value;
+                const remember = document.getElementById('loginRemember').checked;
+                if (!username || !pass) {
+                    errEl.textContent = 'Vui lòng nhập tên tài khoản và mật khẩu.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                try {
+                    const btn = document.getElementById('btnLogin');
+                    btn.textContent = 'Đang đăng nhập...';
+                    await ensureAdminAndDefaults();
+                    const u = state.users[username];
+                    const hash = await sha256(pass);
+                    if (!u || u.passwordHash !== hash) {
+                        errEl.textContent = 'Sai tên tài khoản hoặc mật khẩu.';
+                        errEl.classList.remove('hidden');
+                        btn.textContent = 'Đăng nhập';
+                        return;
+                    }
+                    state.user = { username: u.username, displayName: u.displayName || u.username, role: u.role || 'user' };
+                    saveSession(state.user, remember);
+                    enterApp();
+                    await syncData(false);
+                    btn.textContent = 'Đăng nhập';
+                } catch (e) {
+                    errEl.textContent = 'Lỗi kết nối Firebase: ' + e.message;
+                    errEl.classList.remove('hidden');
+                    document.getElementById('btnLogin').textContent = 'Đăng nhập';
+                }
+            }
+
+            function logout() {
+                clearSession();
+                state.user = null;
+                document.getElementById('appShell').classList.add('hidden');
+                document.getElementById('authScreen').classList.remove('hidden');
+                document.getElementById('loginPass').value = '';
+            }
+
+            function confirmLogout() {
+                confirmAction('Bạn có chắc muốn đăng xuất khỏi tài khoản này?', function () {
+                    logout();
+                });
+            }
+
+            function enterApp() {
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('appShell').classList.remove('hidden');
+                document.getElementById('heroName').textContent = state.user.displayName;
+                document.getElementById('moreUserName').textContent = state.user.displayName;
+                document.getElementById('moreUserHandle').textContent = '@' + state.user.username;
+                const roleBadge = document.getElementById('moreUserRoleBadge');
+                roleBadge.textContent = isAdmin() ? 'Admin • Toàn quyền' : 'User • Xem chung & thêm GD';
+                roleBadge.className = 'badge ' + (isAdmin() ? 'badge-admin' : 'badge-user');
+                document.getElementById('moreAdminUsersItem').classList.toggle('hidden', !isAdmin());
+                document.getElementById('btnAddAccountTop').classList.toggle('hidden', !isAdmin());
+                document.getElementById('btnAddCatTop').classList.toggle('hidden', !isAdmin());
+                switchView('dashboard');
+            }
+
+            function switchView(name) {
+                state.view = name;
+                ['Dashboard', 'Accounts', 'AccountDetail', 'History', 'More', 'Categories', 'Users'].forEach(function (v) {
+                    const el = document.getElementById('view' + v);
+                    if (el) el.classList.add('hidden');
+                });
+                const target = document.getElementById('view' + name.charAt(0).toUpperCase() + name.slice(1));
+                if (target) target.classList.remove('hidden');
+
+                document.querySelectorAll('.bnav-btn').forEach(function (btn) {
+                    const nav = btn.getAttribute('data-nav');
+                    const isActive = (nav === name) ||
+                        (name === 'accountDetail' && nav === 'accounts') ||
+                        ((name === 'categories' || name === 'users') && nav === 'more');
+                    btn.classList.toggle('active', isActive);
+                });
+                renderAll();
+                window.scrollTo(0, 0);
+            }
+
+            function inPeriod(dateStr, period) {
+                if (!dateStr || period === 'all') return true;
+                const now = new Date();
+                const ymNow = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+                if (period === 'month') return dateStr.startsWith(ymNow);
+                if (period === 'prevMonth') {
+                    const p = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    const ymPrev = p.getFullYear() + '-' + String(p.getMonth() + 1).padStart(2, '0');
+                    return dateStr.startsWith(ymPrev);
+                }
+                if (period === 'year') return dateStr.startsWith(String(now.getFullYear()));
+                return true;
+            }
+
+            // Compute chronological running balances AND dynamic adjustment amounts for checkpoint transactions
+            function computeAccountTimeline(accId) {
+                const acc = state.accounts[accId];
+                let running = acc ? (Number(acc.initialBalance) || 0) : 0;
+                const balMap = {};
+                const effAmtMap = {};
+
+                const chronological = Object.keys(state.transactions)
+                    .map(function (id) { return Object.assign({ id: id }, state.transactions[id]); })
+                    .filter(function (t) { return t.accountId === accId || t.fromAccountId === accId || t.toAccountId === accId; })
+                    .sort(function (a, b) {
+                        return txDateTimeKey(a).localeCompare(txDateTimeKey(b)) || (a.createdAt || '').localeCompare(b.createdAt || '');
+                    });
+
+                chronological.forEach(function (t) {
+                    if (t.isAdjustment && t.accountId === accId) {
+                        const targetBal = Number(t.targetBalance != null ? t.targetBalance : running);
+                        const diff = targetBal - running;
+                        effAmtMap[t.id] = Math.abs(diff);
+                        running = targetBal;
+                    } else {
+                        const amt = Number(t.amount) || 0;
+                        effAmtMap[t.id] = amt;
+                        if (t.type === 'income' && t.accountId === accId) running += amt;
+                        else if (t.type === 'expense' && t.accountId === accId) running -= amt;
+                        else if (t.type === 'transfer') {
+                            if (t.fromAccountId === accId) running -= amt;
+                            if (t.toAccountId === accId) running += amt;
+                        }
+                    }
+                    balMap[t.id] = running;
+                });
+
+                return { chronological: chronological, balMap: balMap, effAmtMap: effAmtMap, finalBalance: running };
+            }
+
+            function getAllEffectiveAmounts() {
+                const map = {};
+                Object.keys(state.accounts).forEach(function (accId) {
+                    const tl = computeAccountTimeline(accId);
+                    Object.keys(tl.effAmtMap).forEach(function (txId) {
+                        map[txId] = tl.effAmtMap[txId];
+                    });
+                });
+                return map;
+            }
+
+            function getTxList() {
+                return Object.keys(state.transactions).map(function (id) { return Object.assign({ id: id }, state.transactions[id]); })
+                    .sort(function (a, b) {
+                        return txDateTimeKey(b).localeCompare(txDateTimeKey(a)) || (b.createdAt || '').localeCompare(a.createdAt || '');
+                    });
+            }
+
+            function getAccountBalance(accId) {
+                return computeAccountTimeline(accId).finalBalance;
+            }
+
+            function getCatLabel(catId) {
+                const c = state.categories[catId];
+                if (!c) return { text: 'Khác', icon: '🏷️', parentName: 'Khác' };
+                if (c.parentId && state.categories[c.parentId]) {
+                    const p = state.categories[c.parentId];
+                    return { text: p.name + ' → ' + c.name, icon: c.icon || p.icon || '🏷️', parentName: p.name };
+                }
+                return { text: c.name, icon: c.icon || '🏷️', parentName: c.name };
+            }
+
+            // Debt person grouping (fallback to note or "Không rõ" for legacy transactions)
+            function getDebtPersonName(tx) {
+                const cp = (tx.counterparty || '').trim();
+                if (cp) return cp;
+                const note = (tx.note || '').trim();
+                if (note) {
+                    const cleaned = note.replace(/^(Trả nợ|Thu nợ|Đi vay|Cho vay)\s*[:\-]\s*/i, '').trim();
+                    if (cleaned) return cleaned;
+                    return note;
+                }
+                return 'Không rõ';
+            }
+
+            function getDebtGroupedByPerson() {
+                const list = getTxList().filter(function (t) {
+                    return t.categoryId === SYS_BORROW || t.categoryId === SYS_LEND ||
+                           t.categoryId === SYS_REPAY || t.categoryId === SYS_COLLECT;
+                });
+
+                const groups = {};
+                let totalBorrowRem = 0, totalLendRem = 0;
+
+                list.forEach(function (tx) {
+                    const name = getDebtPersonName(tx);
+                    const key = name.toLowerCase();
+                    if (!groups[key]) {
+                        groups[key] = {
+                            key: key,
+                            name: name,
+                            borrow: 0, repay: 0, borrowCount: 0, repayCount: 0,
+                            lend: 0, collect: 0, lendCount: 0, collectCount: 0,
+                            txs: []
+                        };
+                    }
+                    const g = groups[key];
+                    const amt = Number(tx.amount) || 0;
+                    g.txs.push(tx);
+                    if (tx.categoryId === SYS_BORROW) { g.borrow += amt; g.borrowCount++; }
+                    else if (tx.categoryId === SYS_REPAY) { g.repay += amt; g.repayCount++; }
+                    else if (tx.categoryId === SYS_LEND) { g.lend += amt; g.lendCount++; }
+                    else if (tx.categoryId === SYS_COLLECT) { g.collect += amt; g.collectCount++; }
+                });
+
+                const persons = Object.keys(groups).map(function (k) {
+                    const g = groups[k];
+                    g.borrowRem = Math.max(0, g.borrow - g.repay);
+                    g.lendRem = Math.max(0, g.lend - g.collect);
+                    totalBorrowRem += g.borrowRem;
+                    totalLendRem += g.lendRem;
+                    return g;
+                }).sort(function (a, b) {
+                    const aActive = (a.borrowRem > 0 || a.lendRem > 0) ? 1 : 0;
+                    const bActive = (b.borrowRem > 0 || b.lendRem > 0) ? 1 : 0;
+                    if (aActive !== bActive) return bActive - aActive;
+                    return (b.borrowRem + b.lendRem) - (a.borrowRem + a.lendRem);
+                });
+
+                return { persons: persons, groups: groups, totalBorrowRem: totalBorrowRem, totalLendRem: totalLendRem };
+            }
+
+            // Admin can edit AND delete ALL transactions
+            function renderTxRow(tx, balAfter, effMap, contextAccId) {
+                const isTrf = tx.type === 'transfer';
+                const catInfo = isTrf ? { text: 'Chuyển tiền', icon: '🔁' } : getCatLabel(tx.categoryId);
+                const accName = isTrf
+                    ? ((state.accounts[tx.fromAccountId]?.name || '?') + ' → ' + (state.accounts[tx.toAccountId]?.name || '?'))
+                    : (state.accounts[tx.accountId]?.name || '?');
+                const effAmt = (effMap && effMap[tx.id] != null) ? effMap[tx.id] : (Number(tx.amount) || 0);
+
+                // Display negative red for outgoing transfer when viewing that account
+                let sign = '';
+                let cls = 'val-trf';
+                if (tx.type === 'income') { sign = '+'; cls = 'val-inc'; }
+                else if (tx.type === 'expense') { sign = '-'; cls = 'val-exp'; }
+                else if (isTrf && contextAccId) {
+                    if (tx.fromAccountId === contextAccId) { sign = '-'; cls = 'val-exp'; }
+                    else if (tx.toAccountId === contextAccId) { sign = '+'; cls = 'val-inc'; }
+                }
+
+                const skipBadge = tx.excludeReport ? ' <span class="badge badge-skip">Ẩn BC</span>' : '';
+                const dtLabel = (tx.date || '') + (tx.time ? ' ' + tx.time : '');
+                const cpLabel = (!isTrf && tx.counterparty) ? ((tx.type === 'income' ? 'Từ: ' : 'Cho: ') + tx.counterparty + ' • ') : '';
+                const adjNote = tx.isAdjustment ? ' • Mốc chuẩn: ' + fmtMoney(tx.targetBalance) : '';
+
+                const actions = isAdmin()
+                    ? '<div class="tx-actions">' +
+                        '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 7px;" title="Sửa" onclick="App.openTxModal(\'' + tx.id + '\')">✎</button>' +
+                        '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 7px;color:var(--red);" title="Xóa" onclick="App.deleteTx(\'' + tx.id + '\')">✕</button>' +
+                      '</div>'
+                    : '';
+
+                const balHtml = (typeof balAfter === 'number') ? '<div class="tx-bal-after">(' + fmtMoney(balAfter) + ')</div>' : '';
+
+                return '<div class="tx-row">' +
+                    '<div class="tx-icon">' + escapeHtml(catInfo.icon) + '</div>' +
+                    '<div class="tx-body">' +
+                        '<div class="tx-title">' + escapeHtml(catInfo.text) + skipBadge + '</div>' +
+                        '<div class="tx-meta">' + escapeHtml(cpLabel + (tx.note || accName)) + ' • ' + escapeHtml(accName) + ' • ' + escapeHtml(dtLabel) + escapeHtml(adjNote) + '</div>' +
+                    '</div>' +
+                    '<div class="tx-right">' +
+                        '<div class="tx-amt ' + cls + '">' + sign + fmtMoney(effAmt) + '</div>' +
+                        balHtml +
+                    '</div>' +
+                    actions +
+                '</div>';
+            }
+
+            function renderDashboard() {
+                const effMap = getAllEffectiveAmounts();
+                const totalBal = Object.keys(state.accounts).reduce(function (s, id) { return s + getAccountBalance(id); }, 0);
+                document.getElementById('dashTotalBalance').textContent = state.hideBalance ? '••••••••' : fmtMoney(totalBal);
+
+                const activeSaving = Object.keys(state.savings).reduce(function (s, id) {
+                    const sv = state.savings[id];
+                    return s + (sv && sv.status === 'active' ? (Number(sv.principal) || 0) : 0);
+                }, 0);
+                document.getElementById('dashSavingTotal').textContent = fmtMoney(activeSaving);
+
+                const ds = getDebtGroupedByPerson();
+                document.getElementById('dashBorrowTotal').textContent = fmtMoney(ds.totalBorrowRem);
+                document.getElementById('dashLendTotal').textContent = fmtMoney(ds.totalLendRem);
+
+                const period = document.getElementById('dashPeriod').value;
+                const list = getTxList().filter(function (t) { return inPeriod(t.date, period) && !t.excludeReport; });
+                let inc = 0, exp = 0;
+                const byParent = {};
+                list.forEach(function (t) {
+                    const a = effMap[t.id] != null ? effMap[t.id] : (Number(t.amount) || 0);
+                    if (t.type === 'income') inc += a;
+                    else if (t.type === 'expense') {
+                        exp += a;
+                        const pName = getCatLabel(t.categoryId).parentName;
+                        byParent[pName] = (byParent[pName] || 0) + a;
+                    }
+                });
+                document.getElementById('dashExpense').textContent = fmtMoney(exp);
+                document.getElementById('dashIncome').textContent = fmtMoney(inc);
+                const diffEl = document.getElementById('dashDiff');
+                diffEl.textContent = (inc - exp >= 0 ? '+' : '') + fmtMoney(inc - exp);
+                diffEl.className = (inc - exp >= 0) ? 'val-inc' : 'val-exp';
+
+                const donut = document.getElementById('dashDonut');
+                const entries = Object.entries(byParent).sort(function (a, b) { return b[1] - a[1]; });
+                if (!entries.length || exp <= 0) {
+                    donut.innerHTML = '<div class="empty-state">Chưa có chi tiêu trong kỳ này.</div>';
+                } else {
+                    const r = 46, c = 2 * Math.PI * r;
+                    let offset = 0;
+                    const circles = entries.map(function (item, i) {
+                        const pct = item[1] / exp;
+                        const dash = pct * c;
+                        const html = '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + CHART_COLORS[i % CHART_COLORS.length] + '" stroke-width="18" stroke-dasharray="' + dash + ' ' + (c - dash) + '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 60 60)"/>';
+                        offset += dash;
+                        return html;
+                    }).join('');
+                    const legend = entries.map(function (item, i) {
+                        return '<div class="legend-row">' +
+                            '<div class="legend-left"><span class="legend-dot" style="background:' + CHART_COLORS[i % CHART_COLORS.length] + '"></span><span>' + escapeHtml(item[0]) + '</span></div>' +
+                            '<strong>' + ((item[1] / exp) * 100).toFixed(1) + '%</strong>' +
+                        '</div>';
+                    }).join('');
+                    donut.innerHTML = '<svg width="120" height="120" viewBox="0 0 120 120">' + circles + '</svg><div class="donut-legend">' + legend + '</div>';
+                }
+
+                const recent = getTxList().slice(0, 5);
+                document.getElementById('dashRecentList').innerHTML = recent.length
+                    ? recent.map(function (t) { return renderTxRow(t, undefined, effMap); }).join('')
+                    : '<div class="empty-state">Chưa có giao dịch nào. Nhấn nút + ở giữa để thêm nhé!</div>';
+            }
+
+            function renderAccounts() {
+                const isSav = state.accFilter === 'savings';
+                const isDebt = state.accFilter === 'debt';
+                document.getElementById('accRegularWrap').classList.toggle('hidden', isSav || isDebt);
+                document.getElementById('accSavingsWrap').classList.toggle('hidden', !isSav);
+                document.getElementById('accDebtWrap').classList.toggle('hidden', !isDebt);
+
+                if (isSav) { renderSavings(); return; }
+                if (isDebt) { renderDebts(); return; }
+
+                const typeNames = { cash: 'Tiền mặt', bank: 'Ngân hàng', credit: 'Thẻ tín dụng', investment: 'Đầu tư' };
+                const ids = Object.keys(state.accounts).filter(function (id) { return state.accFilter === 'all' || state.accounts[id].type === state.accFilter; });
+                const net = Object.keys(state.accounts).reduce(function (s, id) { return s + getAccountBalance(id); }, 0);
+                document.getElementById('accNetTotal').textContent = fmtMoney(net);
+                document.getElementById('accListBox').innerHTML = ids.length ? ids.map(function (id) {
+                    const a = state.accounts[id];
+                    const b = getAccountBalance(id);
+                    const metaText = (typeNames[a.type] || 'Ví') + (a.note ? ' • ' + a.note : '');
+                    return '<div class="acc-item" onclick="App.openAccountDetail(\'' + id + '\')">' +
+                        '<div class="tx-icon">' + escapeHtml(a.icon || '💳') + '</div>' +
+                        '<div class="tx-body">' +
+                            '<div class="tx-title">' + escapeHtml(a.name) + '</div>' +
+                            '<div class="tx-meta">' + escapeHtml(metaText) + '</div>' +
+                        '</div>' +
+                        '<div class="tx-right">' +
+                            '<div class="tx-amt ' + (b < 0 ? 'val-exp' : '') + '">' + fmtMoney(b) + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }).join('') : '<div class="empty-state">Chưa có tài khoản trong nhóm này.</div>';
+            }
+
+            function renderSavings() {
+                const list = Object.keys(state.savings).map(function (id) { return Object.assign({ id: id }, state.savings[id]); })
+                    .sort(function (a, b) { return (b.createdAt || '').localeCompare(a.createdAt || ''); });
+                const total = list.reduce(function (s, sv) { return s + (sv.status === 'active' ? (Number(sv.principal) || 0) : 0); }, 0);
+                document.getElementById('savingTotalBox').textContent = fmtMoney(total);
+
+                document.getElementById('savingListBox').innerHTML = list.length ? list.map(function (sv) {
+                    const isActive = sv.status === 'active';
+                    const fromName = state.accounts[sv.fromAccountId]?.name || '?';
+                    const btnHtml = isActive
+                        ? '<button type="button" class="btn btn-success btn-sm" onclick="App.openSettleModal(\'' + sv.id + '\')">Tất toán</button>'
+                        : '<span class="badge badge-done">Đã tất toán</span>';
+                    const extra = !isActive ? ' • Thực nhận: ' + fmtMoney(sv.settledTotal || 0) + ' (Lãi: ' + fmtMoney(sv.interest || 0) + ')' : '';
+                    return '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+                        '<div style="min-width:0;flex:1;">' +
+                            '<div style="font-weight:800;font-size:15px;">🏦 ' + escapeHtml(sv.name) + '</div>' +
+                            '<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Gốc: <strong>' + fmtMoney(sv.principal) + '</strong> • Từ: ' + escapeHtml(fromName) + ' • ' + escapeHtml(sv.date || '') + ' ' + escapeHtml(sv.time || '') + escapeHtml(extra) + '</div>' +
+                            (sv.note ? '<div style="font-size:12px;color:var(--text-sub);margin-top:2px;">' + escapeHtml(sv.note) + '</div>' : '') +
+                        '</div>' +
+                        '<div>' + btnHtml + '</div>' +
+                    '</div>';
+                }).join('') : '<div class="empty-state">Chưa có sổ tiết kiệm nào. Nhấn "+ Gửi sổ tiết kiệm" để bắt đầu!</div>';
+            }
+
+            // Sổ Nợ: Gom nhóm gọn gàng theo từng người (counterparty)
+            function renderDebts() {
+                const ds = getDebtGroupedByPerson();
+                document.getElementById('debtBorrowTotal').textContent = fmtMoney(ds.totalBorrowRem);
+                document.getElementById('debtLendTotal').textContent = fmtMoney(ds.totalLendRem);
+
+                if (!ds.persons.length) {
+                    document.getElementById('debtPersonListBox').innerHTML = '<div class="empty-state">Chưa có khoản Đi vay / Cho vay nào. Thêm giao dịch mới, chọn hạng mục "Đi vay" / "Cho vay" và nhập tên người nhé!</div>';
+                    return;
+                }
+
+                document.getElementById('debtPersonListBox').innerHTML = ds.persons.map(function (p) {
+                    const encodedKey = encodeURIComponent(p.key);
+                    const encodedName = encodeURIComponent(p.name);
+                    let summaryLines = '';
+                    if (p.borrow > 0 || p.repay > 0) {
+                        summaryLines += '<div><span style="color:var(--text-muted);">Vay:</span> <strong>' + fmtMoney(p.borrow) + '</strong> • Đã trả: ' + fmtMoney(p.repay) + ' (' + p.repayCount + ' đợt) → <span class="' + (p.borrowRem > 0 ? 'val-exp' : 'val-inc') + '" style="font-weight:800;">Còn phải trả: ' + fmtMoney(p.borrowRem) + '</span></div>';
+                    }
+                    if (p.lend > 0 || p.collect > 0) {
+                        summaryLines += '<div><span style="color:var(--text-muted);">Cho vay:</span> <strong>' + fmtMoney(p.lend) + '</strong> • Đã thu: ' + fmtMoney(p.collect) + ' (' + p.collectCount + ' đợt) → <span class="' + (p.lendRem > 0 ? 'val-inc' : '') + '" style="font-weight:800;">Còn phải thu: ' + fmtMoney(p.lendRem) + '</span></div>';
+                    }
+
+                    const quickBtns =
+                        (p.borrowRem > 0 ? '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 10px;color:var(--red);border-color:#fecdd3;" onclick="event.stopPropagation(); App.openDebtSettleModal(\'repay\', decodeURIComponent(\'' + encodedName + '\'), ' + p.borrowRem + ')">Trả</button>' : '') +
+                        (p.lendRem > 0 ? '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 10px;color:var(--green);border-color:#a7f3d0;" onclick="event.stopPropagation(); App.openDebtSettleModal(\'collect\', decodeURIComponent(\'' + encodedName + '\'), ' + p.lendRem + ')">Thu</button>' : '');
+
+                    return '<div class="debt-person-row" onclick="App.openDebtDetailModal(decodeURIComponent(\'' + encodedKey + '\'))">' +
+                        '<div style="flex:1;min-width:0;">' +
+                            '<div style="font-weight:800;font-size:15px;">👤 ' + escapeHtml(p.name) + ' <span style="font-size:11.5px;color:var(--pink-dark);font-weight:600;">(' + p.txs.length + ' GD)</span></div>' +
+                            '<div class="debt-person-stats">' + summaryLines + '</div>' +
+                        '</div>' +
+                        '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+                            quickBtns +
+                            '<span style="color:var(--text-muted);font-weight:800;">›</span>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            function openDebtDetailModal(personKey) {
+                state.activeDebtPersonKey = personKey;
+                renderDebtDetailModal(personKey);
+                openModal('debtDetailModal');
+            }
+
+            function renderDebtDetailModal(personKey) {
+                const ds = getDebtGroupedByPerson();
+                const g = ds.groups[personKey];
+                if (!g) {
+                    closeModal('debtDetailModal');
+                    state.activeDebtPersonKey = null;
+                    return;
+                }
+                const encodedName = encodeURIComponent(g.name);
+                document.getElementById('debtDetailTitle').textContent = 'Chi tiết công nợ - ' + g.name;
+
+                let sumHtml = '';
+                if (g.borrow > 0 || g.repay > 0) {
+                    sumHtml += '<div class="debt-summary-grid">' +
+                        '<div class="debt-sum-box"><small>Tổng Đi vay</small><strong>' + fmtMoney(g.borrow) + '</strong></div>' +
+                        '<div class="debt-sum-box"><small>Đã Trả (' + g.repayCount + ' đợt)</small><strong class="val-inc">' + fmtMoney(g.repay) + '</strong></div>' +
+                        '<div class="debt-sum-box"><small>Còn phải trả</small><strong class="val-exp">' + fmtMoney(g.borrowRem) + '</strong></div>' +
+                    '</div>';
+                }
+                if (g.lend > 0 || g.collect > 0) {
+                    sumHtml += '<div class="debt-summary-grid">' +
+                        '<div class="debt-sum-box"><small>Tổng Cho vay</small><strong>' + fmtMoney(g.lend) + '</strong></div>' +
+                        '<div class="debt-sum-box"><small>Đã Thu (' + g.collectCount + ' đợt)</small><strong class="val-inc">' + fmtMoney(g.collect) + '</strong></div>' +
+                        '<div class="debt-sum-box"><small>Còn phải thu</small><strong class="val-inc">' + fmtMoney(g.lendRem) + '</strong></div>' +
+                    '</div>';
+                }
+                document.getElementById('debtDetailSummary').innerHTML = sumHtml;
+
+                document.getElementById('debtDetailQuickBtns').innerHTML =
+                    '<button type="button" class="btn btn-secondary btn-sm" style="flex:1;color:var(--red);border-color:#fecdd3;" onclick="App.openDebtSettleModal(\'repay\', decodeURIComponent(\'' + encodedName + '\'), ' + g.borrowRem + ')">+ Ghi nhận Trả nợ</button>' +
+                    '<button type="button" class="btn btn-secondary btn-sm" style="flex:1;color:var(--green);border-color:#a7f3d0;" onclick="App.openDebtSettleModal(\'collect\', decodeURIComponent(\'' + encodedName + '\'), ' + g.lendRem + ')">+ Ghi nhận Thu nợ</button>';
+
+                const effMap = getAllEffectiveAmounts();
+                document.getElementById('debtDetailList').innerHTML = g.txs.map(function (tx) {
+                    return renderTxRow(tx, undefined, effMap);
+                }).join('');
+            }
+
+            function openAccountDetail(accId) {
+                state.activeAccountId = accId;
+                switchView('accountDetail');
+            }
+
+            function renderAccountDetail() {
+                const accId = state.activeAccountId;
+                const acc = state.accounts[accId];
+                if (!acc) return;
+                document.getElementById('accDetailTitle').textContent = acc.name + (acc.note ? ' • ' + acc.note : '');
+                document.getElementById('accDetailAdminBtns').innerHTML = isAdmin()
+                    ? '<button type="button" class="icon-btn-glass" onclick="App.openAccountModal(\'' + accId + '\')">✎</button>' +
+                      '<button type="button" class="icon-btn-glass" onclick="App.deleteAccount(\'' + accId + '\')">✕</button>'
+                    : '';
+
+                const tl = computeAccountTimeline(accId);
+                document.getElementById('accDetailBal').textContent = fmtMoney(tl.finalBalance);
+                const q = document.getElementById('accDetailSearch').value.trim().toLowerCase();
+                const period = document.getElementById('accDetailPeriod').value;
+                const filtered = tl.chronological.slice().reverse().filter(function (t) {
+                    if (!inPeriod(t.date, period)) return false;
+                    if (!q) return true;
+                    return ((t.note || '') + ' ' + (t.counterparty || '') + ' ' + getCatLabel(t.categoryId).text).toLowerCase().includes(q);
+                });
+
+                let inc = 0, exp = 0;
+                filtered.forEach(function (t) {
+                    const a = tl.effAmtMap[t.id] != null ? tl.effAmtMap[t.id] : (Number(t.amount) || 0);
+                    if ((t.type === 'income' && t.accountId === accId) || (t.type === 'transfer' && t.toAccountId === accId)) inc += a;
+                    else if ((t.type === 'expense' && t.accountId === accId) || (t.type === 'transfer' && t.fromAccountId === accId)) exp += a;
+                });
+                document.getElementById('accDetailInc').textContent = fmtMoney(inc);
+                document.getElementById('accDetailExp').textContent = fmtMoney(exp);
+
+                const groups = {};
+                filtered.forEach(function (t) {
+                    const d = t.date || 'Khác';
+                    if (!groups[d]) groups[d] = [];
+                    groups[d].push(t);
+                });
+                const dates = Object.keys(groups).sort(function (a, b) { return b.localeCompare(a); });
+                document.getElementById('accDetailTxList').innerHTML = dates.length ? dates.map(function (d) {
+                    return '<div class="tx-group-card">' +
+                        '<div class="tx-group-head"><span class="tx-date-title">' + escapeHtml(d) + '</span></div>' +
+                        groups[d].map(function (t) { return renderTxRow(t, tl.balMap[t.id], tl.effAmtMap, accId); }).join('') +
+                    '</div>';
+                }).join('') : '<div class="empty-state">Chưa có giao dịch phát sinh.</div>';
+            }
+
+            function renderHistory() {
+                const effMap = getAllEffectiveAmounts();
+                const q = document.getElementById('histSearch').value.trim().toLowerCase();
+                const typeF = document.getElementById('histType').value;
+                const list = getTxList().filter(function (t) {
+                    if (typeF !== 'all' && t.type !== typeF) return false;
+                    if (!q) return true;
+                    return ((t.note || '') + ' ' + (t.counterparty || '') + ' ' + getCatLabel(t.categoryId).text).toLowerCase().includes(q);
+                });
+                const groups = {};
+                list.forEach(function (t) {
+                    const d = t.date || 'Khác';
+                    if (!groups[d]) groups[d] = [];
+                    groups[d].push(t);
+                });
+                const dates = Object.keys(groups).sort(function (a, b) { return b.localeCompare(a); });
+                document.getElementById('histListBox').innerHTML = dates.length ? dates.map(function (d) {
+                    let di = 0, de = 0;
+                    groups[d].forEach(function (t) {
+                        const a = effMap[t.id] != null ? effMap[t.id] : (Number(t.amount) || 0);
+                        if (t.type === 'income' && !t.excludeReport) di += a;
+                        if (t.type === 'expense' && !t.excludeReport) de += a;
+                    });
+                    return '<div class="tx-group-card">' +
+                        '<div class="tx-group-head">' +
+                            '<span class="tx-date-title">' + escapeHtml(d) + '</span>' +
+                            '<span class="tx-date-sub"><span class="val-inc">+' + fmtMoney(di) + '</span> / <span class="val-exp">-' + fmtMoney(de) + '</span></span>' +
+                        '</div>' +
+                        groups[d].map(function (t) { return renderTxRow(t, undefined, effMap); }).join('') +
+                    '</div>';
+                }).join('') : '<div class="empty-state">Không tìm thấy giao dịch nào.</div>';
+            }
+
+            // ONLY system categories inside the Categories tab are locked from deletion (🔒)
+            function renderCategories() {
+                const type = state.catTab;
+                const all = Object.keys(state.categories).map(function (id) { return Object.assign({ id: id }, state.categories[id]); }).filter(function (c) { return c.type === type; });
+                const parents = all.filter(function (c) { return !c.parentId; });
+                document.getElementById('catTreeBox').innerHTML = parents.length ? parents.map(function (p) {
+                    const isSys = !!p.system || SYSTEM_CATEGORY_IDS.has(p.id);
+                    const children = all.filter(function (c) { return c.parentId === p.id; });
+                    const isExp = !!state.expandedCats[p.id];
+                    const adminP = (isAdmin() && !isSys)
+                        ? '<button type="button" class="btn btn-secondary btn-sm" onclick="App.openCategoryModal(null, \'' + p.id + '\')">+ Con</button>' +
+                          '<button type="button" class="btn btn-secondary btn-sm" onclick="App.openCategoryModal(\'' + p.id + '\')">✎</button>' +
+                          '<button type="button" class="btn btn-secondary btn-sm" style="color:var(--red);" onclick="App.deleteCategory(\'' + p.id + '\')">✕</button>'
+                        : (isSys ? '<span class="badge badge-lock">🔒 Hệ thống</span>' : '');
+                    const chHtml = (isExp && children.length) ? '<div class="cat-children">' + children.map(function (ch) {
+                        return '<div class="cat-child-row">' +
+                            '<span>' + escapeHtml(ch.icon || '🏷️') + ' <strong>' + escapeHtml(ch.name) + '</strong></span>' +
+                            (isAdmin() ? '<div style="display:flex;gap:4px;">' +
+                                '<button type="button" class="btn btn-secondary btn-sm" style="padding:3px 7px;" onclick="App.openCategoryModal(\'' + ch.id + '\')">✎</button>' +
+                                '<button type="button" class="btn btn-secondary btn-sm" style="padding:3px 7px;color:var(--red);" onclick="App.deleteCategory(\'' + ch.id + '\')">✕</button>' +
+                            '</div>' : '') +
+                        '</div>';
+                    }).join('') + '</div>' : '';
+                    return '<div class="cat-parent">' +
+                        '<div class="cat-parent-row">' +
+                            '<button type="button" style="font-weight:800;width:22px;" onclick="App.toggleCat(\'' + p.id + '\')">' + (isExp ? '▾' : '▸') + '</button>' +
+                            '<span style="flex:1;font-weight:800;">' + escapeHtml(p.icon || '🎀') + ' ' + escapeHtml(p.name) + ' <small style="color:var(--text-muted);">(' + children.length + ')</small></span>' +
+                            '<div style="display:flex;gap:4px;">' + adminP + '</div>' +
+                        '</div>' + chHtml +
+                    '</div>';
+                }).join('') : '<div class="empty-state">Chưa có hạng mục nào.</div>';
+            }
+
+            function renderUsers() {
+                if (!isAdmin()) return;
+                const list = Object.keys(state.users).map(function (k) { return state.users[k]; });
+                document.getElementById('usersListBox').innerHTML = list.map(function (u) {
+                    return '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;">' +
+                        '<div>' +
+                            '<div style="font-weight:800;">' + escapeHtml(u.displayName || u.username) + ' <span class="badge ' + (u.role === 'admin' ? 'badge-admin' : 'badge-user') + '">' + escapeHtml(u.role) + '</span></div>' +
+                            '<div style="font-size:12px;color:var(--text-muted);">@' + escapeHtml(u.username) + '</div>' +
+                        '</div>' +
+                        '<div style="display:flex;gap:6px;">' +
+                            '<button type="button" class="btn btn-secondary btn-sm" onclick="App.openUserModal(\'' + u.username + '\')">Sửa</button>' +
+                            (u.username !== 'admin' ? '<button type="button" class="btn btn-secondary btn-sm" style="color:var(--red);" onclick="App.deleteUser(\'' + u.username + '\')">Xóa</button>' : '') +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            function renderAll() {
+                if (!state.user) return;
+                if (state.view === 'dashboard') renderDashboard();
+                if (state.view === 'accounts') renderAccounts();
+                if (state.view === 'accountDetail') renderAccountDetail();
+                if (state.view === 'history') renderHistory();
+                if (state.view === 'categories') renderCategories();
+                if (state.view === 'users') renderUsers();
+            }
+
+            function onTxCategoryChange() {
+                const catId = document.getElementById('txCategory').value;
+                const hint = document.getElementById('txSpecialHint');
+                const amtLbl = document.getElementById('txAmountLabel');
+                const exc = document.getElementById('txExclude');
+
+                if (catId === SYS_ADJ_DEC || catId === SYS_ADJ_INC) {
+                    amtLbl.textContent = 'Số dư THỰC TẾ tại mốc giờ này (VNĐ)';
+                    hint.innerHTML = '<strong>Điều chỉnh số dư:</strong> Nhập số dư thực tế đang có. Hệ thống sẽ tự động tính chênh lệch và tự co giãn lại khi bạn nhập bổ sung giao dịch trước mốc giờ này.';
+                    hint.classList.remove('hidden');
+                    exc.checked = true;
+                } else if (catId === SYS_BORROW || catId === SYS_LEND || catId === SYS_REPAY || catId === SYS_COLLECT) {
+                    amtLbl.textContent = 'Số tiền (VNĐ)';
+                    hint.innerHTML = '<strong>Khoản nợ:</strong> Mặc định ẩn khỏi báo cáo Thu/Chi thực và được gom nhóm theo tên người trong mục <strong>Tài khoản → Sổ Nợ</strong>.';
+                    hint.classList.remove('hidden');
+                    exc.checked = true;
+                } else {
+                    amtLbl.textContent = 'Số tiền (VNĐ)';
+                    hint.classList.add('hidden');
+                }
+            }
+
+            function setTxType(type) {
+                state.txType = type;
+                document.querySelectorAll('.type-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-txtype') === type); });
+                const isTrf = type === 'transfer';
+                document.getElementById('txCatGroup').classList.toggle('hidden', isTrf);
+                document.getElementById('txToAccGroup').classList.toggle('hidden', !isTrf);
+                document.getElementById('txCounterpartyGroup').classList.toggle('hidden', isTrf);
+                document.getElementById('txAccLabel').textContent = isTrf ? 'Từ tài khoản / Ví' : 'Tài khoản / Ví';
+                if (!isTrf) {
+                    document.getElementById('txCounterpartyLabel').textContent = type === 'income' ? 'Thu từ ai' : 'Chi cho ai';
+                    populateTxCategoryOptions(type);
+                    onTxCategoryChange();
+                } else {
+                    document.getElementById('txSpecialHint').classList.add('hidden');
+                    document.getElementById('txAmountLabel').textContent = 'Số tiền (VNĐ)';
+                }
+            }
+
+            function populateTxCategoryOptions(type, selectedId) {
+                const sel = document.getElementById('txCategory');
+                const cats = Object.keys(state.categories).map(function (id) { return Object.assign({ id: id }, state.categories[id]); }).filter(function (c) { return c.type === type; });
+                const parents = cats.filter(function (c) { return !c.parentId; });
+                sel.innerHTML = parents.map(function (p) {
+                    const ch = cats.filter(function (c) { return c.parentId === p.id; });
+                    if (!ch.length) return '<option value="' + p.id + '">' + escapeHtml((p.icon || '') + ' ' + p.name) + '</option>';
+                    return '<optgroup label="' + escapeHtml((p.icon || '') + ' ' + p.name) + '">' +
+                        '<option value="' + p.id + '">' + escapeHtml(p.name) + '</option>' +
+                        ch.map(function (c) { return '<option value="' + c.id + '">↳ ' + escapeHtml(c.name) + '</option>'; }).join('') +
+                    '</optgroup>';
+                }).join('');
+                if (selectedId) sel.value = selectedId;
+            }
+
+            function openTxModal(txId, presetAccId) {
+                state.editingTxId = txId || null;
+                const accOpts = Object.keys(state.accounts).map(function (id) { return '<option value="' + id + '">' + escapeHtml(state.accounts[id].name) + '</option>'; }).join('');
+                document.getElementById('txAccount').innerHTML = accOpts;
+                document.getElementById('txToAccount').innerHTML = accOpts;
+                if (txId && state.transactions[txId]) {
+                    const t = state.transactions[txId];
+                    document.getElementById('txModalTitle').textContent = 'Sửa giao dịch';
+                    setTxType(t.type || 'expense');
+                    document.getElementById('txAmount').value = t.isAdjustment ? (t.targetBalance != null ? t.targetBalance : 0) : (t.amount || '');
+                    document.getElementById('txCounterparty').value = t.counterparty || '';
+                    document.getElementById('txDate').value = t.date || todayStr();
+                    document.getElementById('txTime').value = t.time || nowTimeStr();
+                    document.getElementById('txNote').value = t.note || '';
+                    document.getElementById('txExclude').checked = !!t.excludeReport;
+                    if (t.type === 'transfer') {
+                        document.getElementById('txAccount').value = t.fromAccountId || '';
+                        document.getElementById('txToAccount').value = t.toAccountId || '';
+                    } else {
+                        document.getElementById('txAccount').value = t.accountId || '';
+                        populateTxCategoryOptions(t.type, t.categoryId);
+                        onTxCategoryChange();
+                    }
+                } else {
+                    document.getElementById('txModalTitle').textContent = 'Thêm giao dịch';
+                    setTxType('expense');
+                    document.getElementById('txAmount').value = '';
+                    document.getElementById('txCounterparty').value = '';
+                    document.getElementById('txDate').value = todayStr();
+                    document.getElementById('txTime').value = nowTimeStr();
+                    document.getElementById('txNote').value = '';
+                    document.getElementById('txExclude').checked = false;
+                    if (presetAccId) document.getElementById('txAccount').value = presetAccId;
+                }
+                openModal('txModal');
+            }
+
+            async function saveTx() {
+                const rawVal = Number(document.getElementById('txAmount').value);
+                const catId = state.txType !== 'transfer' ? document.getElementById('txCategory').value : '';
+                const isAdj = (catId === SYS_ADJ_DEC || catId === SYS_ADJ_INC);
+
+                if (isAdj) {
+                    if (isNaN(rawVal) || rawVal < 0) { showToast('Vui lòng nhập số dư thực tế hợp lệ!'); return; }
+                } else {
+                    if (!rawVal || rawVal <= 0) { showToast('Vui lòng nhập số tiền hợp lệ!'); return; }
+                }
+
+                const payload = {
+                    type: state.txType,
+                    amount: isAdj ? 0 : rawVal,
+                    date: document.getElementById('txDate').value || todayStr(),
+                    time: document.getElementById('txTime').value || nowTimeStr(),
+                    note: document.getElementById('txNote').value.trim(),
+                    excludeReport: document.getElementById('txExclude').checked,
+                    createdBy: state.user.username,
+                    updatedAt: new Date().toISOString()
+                };
+                if (isAdj) {
+                    payload.isAdjustment = true;
+                    payload.targetBalance = rawVal;
+                } else {
+                    payload.isAdjustment = false;
+                }
+
+                if (state.txType === 'transfer') {
+                    payload.fromAccountId = document.getElementById('txAccount').value;
+                    payload.toAccountId = document.getElementById('txToAccount').value;
+                    payload.counterparty = '';
+                    if (payload.fromAccountId === payload.toAccountId) { showToast('Hai tài khoản chuyển tiền phải khác nhau!'); return; }
+                } else {
+                    payload.accountId = document.getElementById('txAccount').value;
+                    payload.categoryId = catId;
+                    payload.counterparty = document.getElementById('txCounterparty').value.trim();
+                }
+                try {
+                    if (state.editingTxId) {
+                        await fbFetch('/workspace/transactions/' + state.editingTxId + '.json', { method: 'PATCH', body: JSON.stringify(payload) });
+                    } else {
+                        payload.createdAt = new Date().toISOString();
+                        await fbFetch('/workspace/transactions.json', { method: 'POST', body: JSON.stringify(payload) });
+                    }
+                    closeModal('txModal');
+                    showToast('Đã lưu giao dịch!');
+                    await syncData(false);
+                } catch (e) { showToast('Lỗi lưu Firebase!'); }
+            }
+
+            // Admin can delete ANY transaction
+            function deleteTx(id) {
+                if (!isAdmin()) return;
+                confirmAction('Bạn có chắc muốn xóa giao dịch này?', async function () {
+                    await fbFetch('/workspace/transactions/' + id + '.json', { method: 'DELETE' });
+                    showToast('Đã xóa giao dịch!');
+                    await syncData(false);
+                });
+            }
+
+            // SAVINGS
+            function openSavingModal() {
+                document.getElementById('savFromAcc').innerHTML = Object.keys(state.accounts).map(function (id) { return '<option value="' + id + '">' + escapeHtml(state.accounts[id].name) + '</option>'; }).join('');
+                document.getElementById('savName').value = '';
+                document.getElementById('savPrincipal').value = '';
+                document.getElementById('savDate').value = todayStr();
+                document.getElementById('savTime').value = nowTimeStr();
+                document.getElementById('savNote').value = '';
+                openModal('savingModal');
+            }
+
+            async function saveSaving() {
+                const name = document.getElementById('savName').value.trim();
+                const fromAcc = document.getElementById('savFromAcc').value;
+                const principal = Number(document.getElementById('savPrincipal').value);
+                const date = document.getElementById('savDate').value || todayStr();
+                const time = document.getElementById('savTime').value || nowTimeStr();
+                const note = document.getElementById('savNote').value.trim();
+                if (!name || !principal || principal <= 0) { showToast('Vui lòng nhập tên sổ và số tiền gốc!'); return; }
+
+                const savId = 'sav_' + Date.now();
+                const savObj = {
+                    id: savId, name: name, fromAccountId: fromAcc, principal: principal,
+                    date: date, time: time, note: note, status: 'active', createdBy: state.user.username,
+                    createdAt: new Date().toISOString()
+                };
+                const txObj = {
+                    type: 'expense', amount: principal, accountId: fromAcc, categoryId: SYS_SAV_OUT,
+                    date: date, time: time, note: 'Gửi sổ: ' + name + (note ? ' (' + note + ')' : ''),
+                    counterparty: name, excludeReport: true, savingId: savId,
+                    createdBy: state.user.username, createdAt: new Date().toISOString()
+                };
+                await fbFetch('/workspace/savings/' + savId + '.json', { method: 'PUT', body: JSON.stringify(savObj) });
+                await fbFetch('/workspace/transactions.json', { method: 'POST', body: JSON.stringify(txObj) });
+                closeModal('savingModal');
+                showToast('Đã gửi sổ tiết kiệm!');
+                await syncData(false);
+            }
+
+            function openSettleModal(savId) {
+                const sv = state.savings[savId];
+                if (!sv || sv.status !== 'active') return;
+                state.settlingSavingId = savId;
+                document.getElementById('settleInfo').innerHTML = 'Sổ: <strong>' + escapeHtml(sv.name) + '</strong> • Gốc: <strong>' + fmtMoney(sv.principal) + '</strong>. Phần chênh lệch (Tổng nhận - Gốc) sẽ được tự động ghi nhận vào <strong>Thu nhập (Lãi tiết kiệm)</strong>.';
+                document.getElementById('settleToAcc').innerHTML = Object.keys(state.accounts).map(function (id) { return '<option value="' + id + '">' + escapeHtml(state.accounts[id].name) + '</option>'; }).join('');
+                document.getElementById('settleToAcc').value = sv.fromAccountId || '';
+                document.getElementById('settleTotal').value = sv.principal || '';
+                document.getElementById('settleDate').value = todayStr();
+                document.getElementById('settleTime').value = nowTimeStr();
+                openModal('settleModal');
+            }
+
+            async function confirmSettleSaving() {
+                const sv = state.savings[state.settlingSavingId];
+                if (!sv) return;
+                const toAcc = document.getElementById('settleToAcc').value;
+                const total = Number(document.getElementById('settleTotal').value);
+                const date = document.getElementById('settleDate').value || todayStr();
+                const time = document.getElementById('settleTime').value || nowTimeStr();
+                if (!total || total <= 0) { showToast('Vui lòng nhập tổng tiền thực nhận!'); return; }
+
+                const principal = Number(sv.principal) || 0;
+                const interest = Math.max(0, total - principal);
+                const principalReceived = Math.min(total, principal);
+
+                await fbFetch('/workspace/transactions.json', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        type: 'income', amount: principalReceived, accountId: toAcc, categoryId: SYS_SAV_IN,
+                        date: date, time: time, note: 'Nhận gốc tất toán: ' + sv.name, counterparty: sv.name,
+                        excludeReport: true, savingId: sv.id,
+                        createdBy: state.user.username, createdAt: new Date().toISOString()
+                    })
+                });
+                if (interest > 0) {
+                    await fbFetch('/workspace/transactions.json', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            type: 'income', amount: interest, accountId: toAcc, categoryId: SYS_SAV_INT,
+                            date: date, time: time, note: 'Lãi tiết kiệm: ' + sv.name, counterparty: sv.name,
+                            excludeReport: false, savingId: sv.id,
+                            createdBy: state.user.username, createdAt: new Date().toISOString()
+                        })
+                    });
+                }
+                await fbFetch('/workspace/savings/' + sv.id + '.json', {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: 'settled', settledTotal: total, interest: interest, settledDate: date })
+                });
+                closeModal('settleModal');
+                showToast('Đã tất toán sổ tiết kiệm!');
+                await syncData(false);
+            }
+
+            // DEBT SETTLE
+            function openDebtSettleModal(mode, personName, remainAmount) {
+                state.debtMode = mode;
+                const isRepay = mode === 'repay';
+                document.getElementById('debtModalTitle').textContent = isRepay ? 'Trả nợ' : 'Thu nợ';
+                document.getElementById('debtPersonLabel').textContent = isRepay ? 'Trả cho ai (Tên người)' : 'Thu từ ai (Tên người)';
+                document.getElementById('debtAccLabel').textContent = isRepay ? 'Trả từ tài khoản / ví' : 'Nhận về tài khoản / ví';
+                document.getElementById('debtAcc').innerHTML = Object.keys(state.accounts).map(function (id) { return '<option value="' + id + '">' + escapeHtml(state.accounts[id].name) + '</option>'; }).join('');
+                document.getElementById('debtDate').value = todayStr();
+                document.getElementById('debtTime').value = nowTimeStr();
+
+                const refHint = document.getElementById('debtRefHint');
+                if (personName) {
+                    document.getElementById('debtPerson').value = personName;
+                    const rem = Number(remainAmount) || 0;
+                    document.getElementById('debtAmount').value = rem > 0 ? rem : '';
+                    document.getElementById('debtNote').value = (isRepay ? 'Trả nợ ' : 'Thu nợ ') + personName;
+                    if (rem > 0) {
+                        refHint.innerHTML = 'Người: <strong>' + escapeHtml(personName) + '</strong> • Còn lại: <strong>' + fmtMoney(rem) + '</strong>. Bạn có thể sửa số tiền nhỏ hơn để ' + (isRepay ? 'trả' : 'thu') + ' nhiều đợt.';
+                        refHint.classList.remove('hidden');
+                    } else {
+                        refHint.classList.add('hidden');
+                    }
+                } else {
+                    document.getElementById('debtPerson').value = '';
+                    document.getElementById('debtAmount').value = '';
+                    document.getElementById('debtNote').value = '';
+                    refHint.classList.add('hidden');
+                }
+                openModal('debtModal');
+            }
+
+            async function saveDebtSettle() {
+                const person = document.getElementById('debtPerson').value.trim();
+                const amt = Number(document.getElementById('debtAmount').value);
+                if (!person) { showToast('Vui lòng nhập tên người!'); return; }
+                if (!amt || amt <= 0) { showToast('Vui lòng nhập số tiền hợp lệ!'); return; }
+                const isRepay = state.debtMode === 'repay';
+                const payload = {
+                    type: isRepay ? 'expense' : 'income',
+                    amount: amt,
+                    counterparty: person,
+                    accountId: document.getElementById('debtAcc').value,
+                    categoryId: isRepay ? SYS_REPAY : SYS_COLLECT,
+                    date: document.getElementById('debtDate').value || todayStr(),
+                    time: document.getElementById('debtTime').value || nowTimeStr(),
+                    note: document.getElementById('debtNote').value.trim() || ((isRepay ? 'Trả nợ ' : 'Thu nợ ') + person),
+                    excludeReport: true,
+                    createdBy: state.user.username,
+                    createdAt: new Date().toISOString()
+                };
+                await fbFetch('/workspace/transactions.json', { method: 'POST', body: JSON.stringify(payload) });
+                closeModal('debtModal');
+                showToast(isRepay ? 'Đã ghi nhận trả nợ!' : 'Đã ghi nhận thu nợ!');
+                await syncData(false);
+            }
+
+            function goToDebtTab() {
+                state.accFilter = 'debt';
+                document.querySelectorAll('#accTypeTabs .pill-tab').forEach(function (b) {
+                    b.classList.toggle('active', b.getAttribute('data-accfilter') === 'debt');
+                });
+                switchView('accounts');
+            }
+
+            // ACCOUNTS CRUD
+            function openAccountModal(id) {
+                if (!isAdmin()) return;
+                state.editingAccId = id || null;
+                if (id && state.accounts[id]) {
+                    const a = state.accounts[id];
+                    document.getElementById('accModalTitle').textContent = 'Sửa tài khoản';
+                    document.getElementById('accName').value = a.name || '';
+                    document.getElementById('accType').value = a.type || 'bank';
+                    document.getElementById('accInitBal').value = a.initialBalance || 0;
+                    document.getElementById('accNote').value = a.note || '';
+                    document.getElementById('accIcon').value = a.icon || '💳';
+                } else {
+                    document.getElementById('accModalTitle').textContent = 'Thêm tài khoản';
+                    document.getElementById('accName').value = '';
+                    document.getElementById('accType').value = 'bank';
+                    document.getElementById('accInitBal').value = 0;
+                    document.getElementById('accNote').value = '';
+                    document.getElementById('accIcon').value = '💳';
+                }
+                openModal('accModal');
+            }
+
+            async function saveAccount() {
+                const name = document.getElementById('accName').value.trim();
+                if (!name) { showToast('Vui lòng nhập tên tài khoản!'); return; }
+                const id = state.editingAccId || ('acc_' + Date.now());
+                const obj = {
+                    id: id, name: name,
+                    type: document.getElementById('accType').value,
+                    initialBalance: Number(document.getElementById('accInitBal').value) || 0,
+                    note: document.getElementById('accNote').value.trim(),
+                    icon: document.getElementById('accIcon').value.trim() || '💳'
+                };
+                await fbFetch('/workspace/accounts/' + id + '.json', { method: 'PUT', body: JSON.stringify(obj) });
+                closeModal('accModal');
+                showToast('Đã lưu tài khoản!');
+                await syncData(false);
+            }
+
+            function deleteAccount(id) {
+                if (!isAdmin()) return;
+                confirmAction('Xóa tài khoản này? (Các giao dịch cũ vẫn được giữ lại)', async function () {
+                    await fbFetch('/workspace/accounts/' + id + '.json', { method: 'DELETE' });
+                    showToast('Đã xóa tài khoản!');
+                    switchView('accounts');
+                    await syncData(false);
+                });
+            }
+
+            // CATEGORIES CRUD
+            function populateParentCatSelect(selectedParent) {
+                const type = document.getElementById('catType').value;
+                const sel = document.getElementById('catParent');
+                const parents = Object.keys(state.categories).map(function (id) { return Object.assign({ id: id }, state.categories[id]); })
+                    .filter(function (c) { return c.type === type && !c.parentId && !c.system && !SYSTEM_CATEGORY_IDS.has(c.id) && c.id !== state.editingCatId; });
+                sel.innerHTML = '<option value="">— Là hạng mục cha —</option>' +
+                    parents.map(function (p) { return '<option value="' + p.id + '">' + escapeHtml(p.name) + '</option>'; }).join('');
+                if (selectedParent) sel.value = selectedParent;
+            }
+
+            function openCategoryModal(id, presetParentId) {
+                if (!isAdmin()) return;
+                state.editingCatId = id || null;
+                if (id && state.categories[id]) {
+                    const c = state.categories[id];
+                    document.getElementById('catModalTitle').textContent = 'Sửa hạng mục';
+                    document.getElementById('catType').value = c.type || 'expense';
+                    document.getElementById('catName').value = c.name || '';
+                    document.getElementById('catIcon').value = c.icon || '🎀';
+                    populateParentCatSelect(c.parentId || '');
+                } else {
+                    document.getElementById('catModalTitle').textContent = presetParentId ? 'Thêm hạng mục con' : 'Thêm hạng mục';
+                    document.getElementById('catType').value = state.catTab;
+                    document.getElementById('catName').value = '';
+                    document.getElementById('catIcon').value = '🎀';
+                    populateParentCatSelect(presetParentId || '');
+                }
+                openModal('catModal');
+            }
+
+            async function saveCategory() {
+                const name = document.getElementById('catName').value.trim();
+                if (!name) { showToast('Vui lòng nhập tên hạng mục!'); return; }
+                const id = state.editingCatId || ('cat_' + Date.now());
+                const obj = {
+                    id: id, name: name,
+                    type: document.getElementById('catType').value,
+                    parentId: document.getElementById('catParent').value || '',
+                    icon: document.getElementById('catIcon').value.trim() || '🎀'
+                };
+                await fbFetch('/workspace/categories/' + id + '.json', { method: 'PUT', body: JSON.stringify(obj) });
+                if (obj.parentId) state.expandedCats[obj.parentId] = true;
+                closeModal('catModal');
+                showToast('Đã lưu hạng mục!');
+                await syncData(false);
+            }
+
+            function deleteCategory(id) {
+                if (!isAdmin() || SYSTEM_CATEGORY_IDS.has(id)) return;
+                confirmAction('Xóa hạng mục này?', async function () {
+                    await fbFetch('/workspace/categories/' + id + '.json', { method: 'DELETE' });
+                    showToast('Đã xóa hạng mục!');
+                    await syncData(false);
+                });
+            }
+
+            // ADMIN USERS CRUD
+            function openUserModal(username) {
+                if (!isAdmin()) return;
+                state.editingUsername = username || null;
+                const uInput = document.getElementById('uUsername');
+                if (username && state.users[username]) {
+                    const u = state.users[username];
+                    document.getElementById('userModalTitle').textContent = 'Sửa tài khoản @' + username;
+                    uInput.value = username;
+                    uInput.disabled = true;
+                    document.getElementById('uDisplayName').value = u.displayName || '';
+                    document.getElementById('uPassword').value = '';
+                    document.getElementById('uRole').value = u.role || 'user';
+                } else {
+                    document.getElementById('userModalTitle').textContent = 'Tạo tài khoản mới';
+                    uInput.value = '';
+                    uInput.disabled = false;
+                    document.getElementById('uDisplayName').value = '';
+                    document.getElementById('uPassword').value = '';
+                    document.getElementById('uRole').value = 'user';
+                }
+                openModal('userModal');
+            }
+
+            async function saveUser() {
+                const username = document.getElementById('uUsername').value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
+                const displayName = document.getElementById('uDisplayName').value.trim() || username;
+                const pass = document.getElementById('uPassword').value;
+                const role = document.getElementById('uRole').value;
+                if (!username) { showToast('Username không hợp lệ!'); return; }
+                if (!state.editingUsername && !pass) { showToast('Vui lòng nhập mật khẩu!'); return; }
+
+                const patch = { username: username, displayName: displayName, role: role, updatedAt: new Date().toISOString() };
+                if (pass) patch.passwordHash = await sha256(pass);
+                if (!state.editingUsername) patch.createdAt = new Date().toISOString();
+                await fbFetch('/users/' + username + '.json', { method: 'PATCH', body: JSON.stringify(patch) });
+                closeModal('userModal');
+                showToast('Đã lưu tài khoản!');
+                await syncData(false);
+            }
+
+            function deleteUser(username) {
+                if (!isAdmin() || username === 'admin') return;
+                confirmAction('Xóa tài khoản @' + username + '?', async function () {
+                    await fbFetch('/users/' + username + '.json', { method: 'DELETE' });
+                    showToast('Đã xóa tài khoản!');
+                    await syncData(false);
+                });
+            }
+
+            function init() {
+                try {
+                    document.getElementById('loginPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+                    document.getElementById('loginUser').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+                    const sess = loadSession();
+                    if (sess && sess.username) {
+                        state.user = sess;
+                        enterApp();
+                        syncData(false);
+                    }
+                } catch (e) {}
+            }
+
+            window.addEventListener('DOMContentLoaded', init);
+
+            return {
+                state: state,
+                login: login,
+                logout: logout,
+                confirmLogout: confirmLogout,
+                syncData: syncData,
+                switchView: switchView,
+                closeModal: closeModal,
+                renderDashboard: renderDashboard,
+                renderAccountDetail: renderAccountDetail,
+                renderHistory: renderHistory,
+                openTxModal: openTxModal,
+                saveTx: saveTx,
+                deleteTx: deleteTx,
+                setTxType: setTxType,
+                onTxCategoryChange: onTxCategoryChange,
+                openSavingModal: openSavingModal,
+                saveSaving: saveSaving,
+                openSettleModal: openSettleModal,
+                confirmSettleSaving: confirmSettleSaving,
+                openDebtSettleModal: openDebtSettleModal,
+                saveDebtSettle: saveDebtSettle,
+                openDebtDetailModal: openDebtDetailModal,
+                goToDebtTab: goToDebtTab,
+                openAccountModal: openAccountModal,
+                saveAccount: saveAccount,
+                deleteAccount: deleteAccount,
+                openAccountDetail: openAccountDetail,
+                openCategoryModal: openCategoryModal,
+                saveCategory: saveCategory,
+                deleteCategory: deleteCategory,
+                populateParentCatSelect: populateParentCatSelect,
+                openUserModal: openUserModal,
+                saveUser: saveUser,
+                deleteUser: deleteUser,
+                toggleHideBalance: function () { state.hideBalance = !state.hideBalance; renderDashboard(); },
+                setAccFilter: function (f, btn) {
+                    state.accFilter = f;
+                    document.querySelectorAll('#accTypeTabs .pill-tab').forEach(function (b) { b.classList.remove('active'); });
+                    if (btn) btn.classList.add('active');
+                    renderAccounts();
+                },
+                setCatTab: function (t) {
+                    state.catTab = t;
+                    document.getElementById('catTabExp').classList.toggle('active', t === 'expense');
+                    document.getElementById('catTabInc').classList.toggle('active', t === 'income');
+                    renderCategories();
+                },
+                toggleCat: function (id) { state.expandedCats[id] = !state.expandedCats[id]; renderCategories(); }
+            };
+        })();
+    </script>
+</body>
+</html>
