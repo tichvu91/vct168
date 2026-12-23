@@ -87,8 +87,51 @@
         }
         .form-control:focus { border-color: var(--pink-main); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18); }
 
-        @media (max-width: 480px) {
-            .date-time-row { grid-template-columns: 1fr; gap: 10px; }
+        /* Unified Date & Time Input */
+        .datetime-combo {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 44px;
+            border: 1.5px solid var(--pink-border);
+            border-radius: 13px;
+            background: #fff;
+            overflow: hidden;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .datetime-combo:focus-within {
+            border-color: var(--pink-main);
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18);
+        }
+        .datetime-combo .dt-part {
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            outline: none;
+            min-width: 0;
+            height: 42px;
+            padding: 8px 10px;
+            font-size: 14px;
+            font-weight: 600;
+            -webkit-appearance: none;
+            appearance: none;
+            box-sizing: border-box;
+        }
+        .datetime-combo .dt-date {
+            flex: 1.45;
+            text-align: left;
+            padding-left: 13px;
+        }
+        .datetime-combo .dt-time {
+            flex: 1;
+            text-align: right;
+            padding-right: 13px;
+        }
+        .datetime-combo .dt-divider {
+            width: 1.5px;
+            height: 22px;
+            background: var(--pink-border);
+            flex-shrink: 0;
         }
 
         /* Auth Screen */
@@ -388,24 +431,45 @@
     <div id="authScreen" class="auth-screen">
         <div class="auth-card">
             <div class="auth-brand">
-                <svg width="96" height="82" viewBox="0 0 120 104" xmlns="http://www.w3.org/2000/svg" aria-label="Hello Kitty">
-                    <path d="M22 46 L16 14 L44 30 Z" fill="#fff" stroke="#4a154b" stroke-width="3.5" stroke-linejoin="round"/>
-                    <path d="M98 46 L104 14 L76 30 Z" fill="#fff" stroke="#4a154b" stroke-width="3.5" stroke-linejoin="round"/>
-                    <ellipse cx="60" cy="60" rx="44" ry="34" fill="#fff" stroke="#4a154b" stroke-width="3.5"/>
-                    <g transform="translate(29,28) rotate(-22)">
-                        <ellipse cx="-14" cy="0" rx="12" ry="9" fill="#ff4d8d" stroke="#4a154b" stroke-width="3"/>
-                        <ellipse cx="14" cy="0" rx="12" ry="9" fill="#ff4d8d" stroke="#4a154b" stroke-width="3"/>
-                        <circle cx="0" cy="0" r="6.5" fill="#ff7eb3" stroke="#4a154b" stroke-width="3"/>
+                <svg width="118" height="96" viewBox="0 0 140 112" xmlns="http://www.w3.org/2000/svg" aria-label="Hello Kitty">
+                    <defs>
+                        <radialGradient id="hkBlushLeft" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ff9ebb" stop-opacity="0.72"/>
+                            <stop offset="65%" stop-color="#ffb6cb" stop-opacity="0.32"/>
+                            <stop offset="100%" stop-color="#ffb6cb" stop-opacity="0"/>
+                        </radialGradient>
+                        <radialGradient id="hkBlushRight" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ff9ebb" stop-opacity="0.72"/>
+                            <stop offset="65%" stop-color="#ffb6cb" stop-opacity="0.32"/>
+                            <stop offset="100%" stop-color="#ffb6cb" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- Soft pastel cheek blush -->
+                    <ellipse cx="42" cy="82" rx="22" ry="13" fill="url(#hkBlushLeft)"/>
+                    <ellipse cx="98" cy="82" rx="22" ry="13" fill="url(#hkBlushRight)"/>
+                    <!-- Smooth rounded head & cute rounded ears -->
+                    <path d="M31 46 C26 28, 30 20, 39 21 C46 22, 53 26, 58 29 C65 27.5, 75 27.5, 82 29 C87 26, 94 22, 101 21 C110 20, 114 28, 109 46 C116 55, 117 69, 109 79 C99 90, 82 94, 70 94 C58 94, 41 90, 31 79 C23 69, 24 55, 31 46 Z" fill="#ffffff" stroke="#444042" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Whiskers left -->
+                    <path d="M10 61 L27 63.5" stroke="#444042" stroke-width="3.8" stroke-linecap="round"/>
+                    <path d="M11 71 L28 70" stroke="#444042" stroke-width="3.8" stroke-linecap="round"/>
+                    <path d="M17 81 L32 76.5" stroke="#444042" stroke-width="3.8" stroke-linecap="round"/>
+                    <!-- Whiskers right -->
+                    <path d="M130 61 L113 63.5" stroke="#444042" stroke-width="3.8" stroke-linecap="round"/>
+                    <path d="M129 71 L112 70" stroke="#444042" stroke-width="3.8" stroke-linecap="round"/>
+                    <path d="M123 81 L108 76.5" stroke="#444042" stroke-width="3.8" stroke-linecap="round"/>
+                    <!-- Oval eyes spaced nicely -->
+                    <ellipse cx="48" cy="65" rx="3.8" ry="5.1" fill="#444042"/>
+                    <ellipse cx="92" cy="65" rx="3.8" ry="5.1" fill="#444042"/>
+                    <!-- Cute pastel pink nose with rounded dark outline -->
+                    <ellipse cx="70" cy="72.5" rx="5.2" ry="3.8" fill="#f8a5c2" stroke="#444042" stroke-width="3.1" stroke-linejoin="round"/>
+                    <!-- Pink bow tilted on the right ear -->
+                    <g transform="translate(96,35) rotate(26)">
+                        <path d="M-4 -4 C-14 -14, -22 -8, -21 1 C-20 10, -11 13, -4 5 Z" fill="#f48fb1" stroke="#444042" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M4 -4 C14 -14, 22 -8, 21 1 C20 10, 11 13, 4 5 Z" fill="#f48fb1" stroke="#444042" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M-12 -1 C-9 0, -7 1, -5 2" stroke="#444042" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M12 -1 C9 0, 7 1, 5 2" stroke="#444042" stroke-width="2.6" stroke-linecap="round"/>
+                        <circle cx="0" cy="0" r="6.8" fill="#f06292" stroke="#444042" stroke-width="3.8"/>
                     </g>
-                    <ellipse cx="42" cy="61" rx="4" ry="5.5" fill="#4a154b"/>
-                    <ellipse cx="78" cy="61" rx="4" ry="5.5" fill="#4a154b"/>
-                    <ellipse cx="60" cy="68" rx="5" ry="3.8" fill="#facc15" stroke="#4a154b" stroke-width="2"/>
-                    <line x1="8" y1="54" x2="25" y2="57" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="6" y1="64" x2="24" y2="64" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="9" y1="74" x2="26" y2="71" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="112" y1="54" x2="95" y2="57" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="114" y1="64" x2="96" y2="64" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="111" y1="74" x2="94" y2="71" stroke="#4a154b" stroke-width="2.6" stroke-linecap="round"/>
                 </svg>
                 <h1 class="auth-title">
                     Quản Lý Chi Tiêu
@@ -836,14 +900,12 @@
                     <label class="form-label">Đến tài khoản / Ví</label>
                     <select id="txToAccount" class="form-control"></select>
                 </div>
-                <div class="date-time-row">
-                    <div class="form-group">
-                        <label class="form-label">Ngày</label>
-                        <input id="txDate" class="form-control" type="date">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Giờ (hh:mm)</label>
-                        <input id="txTime" class="form-control" type="time">
+                <div class="form-group">
+                    <label class="form-label">Thời gian</label>
+                    <div class="datetime-combo">
+                        <input id="txDate" class="dt-part dt-date" type="date" aria-label="Ngày">
+                        <span class="dt-divider" aria-hidden="true"></span>
+                        <input id="txTime" class="dt-part dt-time" type="time" aria-label="Giờ">
                     </div>
                 </div>
                 <div class="form-group">
