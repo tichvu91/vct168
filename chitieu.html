@@ -947,9 +947,10 @@
                 <!-- Regular Accounts Tab (Grouped automatically by type) -->
                 <div id="accRegularWrap">
                     <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-                        <span style="font-weight:700;color:var(--text-sub);">Tổng tài sản ròng (các ví)</span>
+                        <span style="font-weight:700;color:var(--text-sub);">Tổng tài sản ròng (gồm USD quy đổi)</span>
                         <strong id="accNetTotal" style="font-size:18px;">0 ₫</strong>
                     </div>
+                    <div id="usdRateBox" class="card hidden" style="display:none !important;"></div>
                     <div id="accListBox"></div>
                 </div>
 
@@ -1150,6 +1151,17 @@
                         <div class="menu-item-left"><span>👥</span><span>Quản trị tài khoản</span></div>
                         <span style="color:var(--text-muted);">›</span>
                     </div>
+                    <div class="menu-item" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <div class="menu-item-left"><span>💵</span><span>Tỷ giá (1 USD = VNĐ)</span></div>
+                            <span id="moreUsdRateBadge" class="badge" style="background:#dcfce7;color:#166534;">Đã khóa</span>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <input id="moreUsdRateInput" class="form-control" style="flex:1;padding:8px 12px;min-height:40px;font-weight:700;background:#f3f4f6;color:#6b7280;" type="text" inputmode="numeric" value="25.450" disabled oninput="App.formatLiveMoney(this)">
+                            <button id="btnUsdRateEdit" type="button" class="btn btn-secondary btn-sm" style="min-height:40px;padding:0 14px;" onclick="App.enableUsdRateEdit()">Edit</button>
+                            <button id="btnUsdRateSave" type="button" class="btn btn-primary btn-sm hidden" style="min-height:40px;padding:0 14px;" onclick="App.confirmUsdRate()">Xác nhận</button>
+                        </div>
+                    </div>
                     <div class="menu-item" onclick="App.syncData(true)">
                         <div class="menu-item-left"><span>🔄</span><span>Đồng bộ dữ liệu ngay</span></div>
                         <span style="color:var(--text-muted);">›</span>
@@ -1247,7 +1259,12 @@
                 <div id="txSpecialHint" class="hint-box hidden"></div>
                 <div class="form-group">
                     <label id="txAmountLabel" class="form-label">Số tiền (VNĐ)</label>
-                    <input id="txAmount" class="form-control" type="text" inputmode="numeric" placeholder="0" oninput="App.formatLiveMoney(this)">
+                    <input id="txAmount" class="form-control" type="text" inputmode="decimal" placeholder="0" oninput="App.onTxAmountInput(this)">
+                </div>
+                <div id="txVndReceiveGroup" class="form-group hidden">
+                    <label class="form-label">Số tiền nhận (VNĐ)</label>
+                    <input id="txVndReceiveAmount" class="form-control" type="text" inputmode="numeric" placeholder="0" oninput="App.formatLiveMoney(this)">
+                    <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">Tự động quy đổi theo tỷ giá hiện tại, bạn có thể sửa lại số VNĐ thực nhận.</div>
                 </div>
                 <div id="txCounterpartyGroup" class="form-group">
                     <label id="txCounterpartyLabel" class="form-label">Chi cho ai</label>
@@ -1255,7 +1272,7 @@
                 </div>
                 <div class="form-group">
                     <label id="txAccLabel" class="form-label">Tài khoản / Ví</label>
-                    <select id="txAccount" class="form-control"></select>
+                    <select id="txAccount" class="form-control" onchange="App.onTxAccountChange()"></select>
                 </div>
                 <div id="txToAccGroup" class="form-group hidden">
                     <label class="form-label">Đến tài khoản / Ví</label>
@@ -1424,18 +1441,28 @@
                     <label class="form-label">Tên tài khoản</label>
                     <input id="accName" class="form-control" type="text" placeholder="vd: Techcombank, Tiền mặt">
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Loại tài khoản</label>
-                    <select id="accType" class="form-control">
-                        <option value="cash">Tiền mặt</option>
-                        <option value="bank">Ngân hàng</option>
-                        <option value="credit">Thẻ tín dụng</option>
-                        <option value="investment">Đầu tư</option>
-                    </select>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Loại tài khoản</label>
+                        <select id="accType" class="form-control">
+                            <option value="cash">Tiền mặt</option>
+                            <option value="bank">Ngân hàng</option>
+                            <option value="ewallet">Ví điện tử</option>
+                            <option value="credit">Thẻ tín dụng</option>
+                            <option value="investment">Đầu tư</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tiền tệ</label>
+                        <select id="accCurrency" class="form-control" onchange="App.onAccCurrencyChange()">
+                            <option value="VND">VNĐ (₫)</option>
+                            <option value="USD">USD ($)</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Số dư ban đầu (VNĐ)</label>
-                    <input id="accInitBal" class="form-control" type="text" inputmode="numeric" value="0" oninput="App.formatLiveMoney(this, true)">
+                    <label id="accInitBalLabel" class="form-label">Số dư ban đầu (VNĐ)</label>
+                    <input id="accInitBal" class="form-control" type="text" inputmode="decimal" value="0" oninput="App.formatAccInitBal(this)">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Ghi chú (không bắt buộc)</label>
@@ -1565,6 +1592,7 @@
         const App = (function () {
             const SESSION_KEY = 'hk_expense_session_v1';
             const CACHE_KEY = 'hk_expense_cache_v1';
+            const USD_RATE_KEY = 'hk_expense_usd_rate_v1';
             const CHART_COLORS = ['#ec4899', '#ff7eb3', '#f59e0b', '#10b981', '#8b5cf6', '#0ea5e9', '#64748b'];
 
             // Locked system category IDs (chỉ khóa xóa bên trong tab Hạng mục thu/chi)
@@ -1608,7 +1636,13 @@
                 expandedCats: {},
                 reportYear: new Date().getFullYear(),
                 reportMonth: new Date().getMonth() + 1,
-                showRepFullHistory: false
+                showRepFullHistory: false,
+                usdRate: (function () {
+                    try {
+                        const saved = Number(localStorage.getItem(USD_RATE_KEY));
+                        return saved > 0 ? saved : 25450;
+                    } catch (e) { return 25450; }
+                })()
             };
 
             function escapeHtml(s) {
@@ -1622,12 +1656,27 @@
                 return v.toLocaleString('vi-VN') + ' ₫';
             }
 
+            function fmtUsd(n) {
+                const v = Number(n) || 0;
+                return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            }
+
+            function fmtByCurrency(n, currency) {
+                return currency === 'USD' ? fmtUsd(n) : fmtMoney(n);
+            }
+
+            function isUsdAccount(accId) {
+                return !!(state.accounts[accId] && state.accounts[accId].currency === 'USD');
+            }
+
+            function parseUsd(str) {
+                const s = String(str == null ? '' : str).trim().replace(/,/g, '').replace(/[^0-9.\-]/g, '');
+                const v = parseFloat(s);
+                return isNaN(v) ? 0 : v;
+            }
+
             function fmtShortMoney(n) {
                 const v = Math.abs(Math.round(Number(n) || 0));
-                if (v >= 1000000000) {
-                    const num = v / 1000000000;
-                    return (num >= 10 ? num.toFixed(0) : num.toFixed(1)).replace('.', ',') + 'T';
-                }
                 if (v >= 1000000) {
                     const num = v / 1000000;
                     const s = (num >= 10 ? num.toFixed(0) : num.toFixed(1)).replace(/\.0$/, '');
@@ -2048,7 +2097,10 @@
                         else if (t.type === 'expense' && t.accountId === accId) running -= amt;
                         else if (t.type === 'transfer') {
                             if (t.fromAccountId === accId) running -= amt;
-                            if (t.toAccountId === accId) running += amt;
+                            if (t.toAccountId === accId) {
+                                const recvAmt = (t.receiveAmount != null && Number(t.receiveAmount) > 0) ? Number(t.receiveAmount) : amt;
+                                running += recvAmt;
+                            }
                         }
                     }
                     balMap[t.id] = running;
@@ -2151,24 +2203,39 @@
             function renderTxRow(tx, balAfter, effMap, contextAccId) {
                 const isTrf = tx.type === 'transfer';
                 const catInfo = isTrf ? { text: 'Chuyển tiền', icon: '🔁' } : getCatLabel(tx.categoryId);
+                const accObj = isTrf ? null : state.accounts[tx.accountId];
+                const isUsdFromTrf = isTrf && isUsdAccount(tx.fromAccountId);
+                const isUsd = (!isTrf && accObj && accObj.currency === 'USD') || (isUsdFromTrf && contextAccId === tx.fromAccountId);
                 const accName = isTrf
                     ? ((state.accounts[tx.fromAccountId]?.name || '?') + ' → ' + (state.accounts[tx.toAccountId]?.name || '?'))
-                    : (state.accounts[tx.accountId]?.name || '?');
+                    : (accObj?.name || '?');
                 const effAmt = (effMap && effMap[tx.id] != null) ? effMap[tx.id] : (Number(tx.amount) || 0);
 
                 let sign = '';
                 let cls = 'val-trf';
+                let amtDisplay = isUsd ? fmtUsd(effAmt) : fmtMoney(effAmt);
                 if (tx.type === 'income') { sign = '+'; cls = 'val-inc'; }
                 else if (tx.type === 'expense') { sign = '-'; cls = 'val-exp'; }
-                else if (isTrf && contextAccId) {
-                    if (tx.fromAccountId === contextAccId) { sign = '-'; cls = 'val-exp'; }
-                    else if (tx.toAccountId === contextAccId) { sign = '+'; cls = 'val-inc'; }
+                else if (isTrf) {
+                    if (isUsdFromTrf && tx.receiveAmount > 0) {
+                        if (contextAccId === tx.fromAccountId) {
+                            sign = '-'; cls = 'val-exp'; amtDisplay = fmtUsd(effAmt);
+                        } else if (contextAccId === tx.toAccountId) {
+                            sign = '+'; cls = 'val-inc'; amtDisplay = fmtMoney(tx.receiveAmount);
+                        } else {
+                            amtDisplay = fmtUsd(effAmt) + ' → ' + fmtMoney(tx.receiveAmount);
+                        }
+                    } else if (contextAccId) {
+                        if (tx.fromAccountId === contextAccId) { sign = '-'; cls = 'val-exp'; }
+                        else if (tx.toAccountId === contextAccId) { sign = '+'; cls = 'val-inc'; }
+                    }
                 }
 
+                const usdBadge = (isUsd || isUsdFromTrf) ? ' <span class="badge" style="background:#dcfce7;color:#166534;">USD</span>' : '';
                 const skipBadge = tx.excludeReport ? ' <span class="badge badge-skip">Ẩn BC</span>' : '';
                 const dtLabel = (tx.date || '') + (tx.time ? ' ' + tx.time : '');
                 const cpLabel = (!isTrf && tx.counterparty) ? ((tx.type === 'income' ? 'Từ: ' : 'Cho: ') + tx.counterparty + ' • ') : '';
-                const adjNote = tx.isAdjustment ? ' • Mốc chuẩn: ' + fmtMoney(tx.targetBalance) : '';
+                const adjNote = tx.isAdjustment ? ' • Mốc chuẩn: ' + (isUsd ? fmtUsd(tx.targetBalance) : fmtMoney(tx.targetBalance)) : '';
 
                 const actions = isAdmin()
                     ? '<div class="tx-actions">' +
@@ -2177,16 +2244,16 @@
                       '</div>'
                     : '';
 
-                const balHtml = (typeof balAfter === 'number') ? '<div class="tx-bal-after">(' + fmtMoney(balAfter) + ')</div>' : '';
+                const balHtml = (typeof balAfter === 'number') ? '<div class="tx-bal-after">(' + (isUsd ? fmtUsd(balAfter) : fmtMoney(balAfter)) + ')</div>' : '';
 
                 return '<div class="tx-row">' +
                     '<div class="tx-icon">' + escapeHtml(catInfo.icon) + '</div>' +
                     '<div class="tx-body">' +
-                        '<div class="tx-title">' + escapeHtml(catInfo.text) + skipBadge + '</div>' +
+                        '<div class="tx-title">' + escapeHtml(catInfo.text) + usdBadge + skipBadge + '</div>' +
                         '<div class="tx-meta">' + escapeHtml(cpLabel + (tx.note || accName)) + ' • ' + escapeHtml(accName) + ' • ' + escapeHtml(dtLabel) + escapeHtml(adjNote) + '</div>' +
                     '</div>' +
                     '<div class="tx-right">' +
-                        '<div class="tx-amt ' + cls + '">' + sign + fmtMoney(effAmt) + '</div>' +
+                        '<div class="tx-amt ' + cls + '">' + sign + amtDisplay + '</div>' +
                         balHtml +
                     '</div>' +
                     actions +
@@ -2195,7 +2262,10 @@
 
             function renderDashboard() {
                 const effMap = getAllEffectiveAmounts();
-                const totalBal = Object.keys(state.accounts).reduce(function (s, id) { return s + getAccountBalance(id); }, 0);
+                const totalBal = Object.keys(state.accounts).reduce(function (s, id) {
+                    if (isUsdAccount(id)) return s;
+                    return s + getAccountBalance(id);
+                }, 0);
                 document.getElementById('dashTotalBalance').textContent = state.hideBalance ? '••••••••' : fmtMoney(totalBal);
 
                 const activeSaving = Object.keys(state.savings).reduce(function (s, id) {
@@ -2269,12 +2339,19 @@
                 const groupOrder = [
                     { key: 'cash', label: 'Tiền mặt', icon: '💵' },
                     { key: 'bank', label: 'Ngân hàng', icon: '🏦' },
+                    { key: 'ewallet', label: 'Ví điện tử', icon: '📱' },
                     { key: 'credit', label: 'Thẻ tín dụng', icon: '💳' },
                     { key: 'investment', label: 'Đầu tư', icon: '📈' }
                 ];
                 const allIds = Object.keys(state.accounts);
-                const net = allIds.reduce(function (s, id) { return s + getAccountBalance(id); }, 0);
+                const net = allIds.reduce(function (s, id) {
+                    const b = getAccountBalance(id);
+                    return s + (isUsdAccount(id) ? b * state.usdRate : b);
+                }, 0);
                 document.getElementById('accNetTotal').textContent = fmtMoney(net);
+
+                const usdRateBox = document.getElementById('usdRateBox');
+                if (usdRateBox) usdRateBox.classList.add('hidden');
 
                 const groupsHtml = groupOrder.map(function (grp) {
                     const ids = allIds.filter(function (id) {
@@ -2282,18 +2359,26 @@
                         return t === grp.key;
                     });
                     if (!ids.length) return '';
-                    const grpTotal = ids.reduce(function (s, id) { return s + getAccountBalance(id); }, 0);
+                    const grpTotal = ids.reduce(function (s, id) {
+                        if (isUsdAccount(id)) return s;
+                        return s + getAccountBalance(id);
+                    }, 0);
+                    const hasUsdInGrp = ids.some(function (id) { return isUsdAccount(id); });
                     const itemsHtml = ids.map(function (id) {
                         const a = state.accounts[id];
+                        const isUsd = a.currency === 'USD';
                         const b = getAccountBalance(id);
+                        const badge = isUsd ? ' <span class="badge" style="background:#dcfce7;color:#166534;">USD</span>' : '';
+                        const subConverted = isUsd ? '<div class="tx-bal-after">≈ ' + fmtMoney(b * state.usdRate) + '</div>' : '';
                         return '<div class="acc-item" onclick="App.openAccountDetail(\'' + id + '\')">' +
                             '<div class="tx-icon">' + escapeHtml(a.icon || grp.icon) + '</div>' +
                             '<div class="tx-body">' +
-                                '<div class="tx-title">' + escapeHtml(a.name) + '</div>' +
+                                '<div class="tx-title">' + escapeHtml(a.name) + badge + '</div>' +
                                 (a.note ? '<div class="tx-meta">' + escapeHtml(a.note) + '</div>' : '') +
                             '</div>' +
                             '<div class="tx-right">' +
-                                '<div class="tx-amt ' + (b < 0 ? 'val-exp' : '') + '">' + fmtMoney(b) + '</div>' +
+                                '<div class="tx-amt ' + (b < 0 ? 'val-exp' : '') + '">' + (isUsd ? fmtUsd(b) : fmtMoney(b)) + '</div>' +
+                                subConverted +
                             '</div>' +
                         '</div>';
                     }).join('');
@@ -2301,7 +2386,7 @@
                     return '<div class="acc-group-card">' +
                         '<div class="acc-group-head">' +
                             '<span>' + grp.icon + ' ' + grp.label + ' <small style="color:var(--text-muted);font-weight:700;">(' + ids.length + ')</small></span>' +
-                            '<span class="acc-group-total ' + (grpTotal < 0 ? 'val-exp' : '') + '">' + fmtMoney(grpTotal) + '</span>' +
+                            '<span class="acc-group-total ' + (grpTotal < 0 ? 'val-exp' : '') + '">' + fmtMoney(grpTotal) + (hasUsdInGrp ? ' (+USD)' : '') + '</span>' +
                         '</div>' +
                         itemsHtml +
                     '</div>';
@@ -2430,14 +2515,17 @@
                 const accId = state.activeAccountId;
                 const acc = state.accounts[accId];
                 if (!acc) return;
-                document.getElementById('accDetailTitle').textContent = acc.name + (acc.note ? ' • ' + acc.note : '');
+                const isUsd = acc.currency === 'USD';
+                document.getElementById('accDetailTitle').textContent = acc.name + (isUsd ? ' [USD]' : '') + (acc.note ? ' • ' + acc.note : '');
                 document.getElementById('accDetailAdminBtns').innerHTML = isAdmin()
                     ? '<button type="button" class="icon-btn-glass" onclick="App.openAccountModal(\'' + accId + '\')">✎</button>' +
                       '<button type="button" class="icon-btn-glass" onclick="App.deleteAccount(\'' + accId + '\')">✕</button>'
                     : '';
 
                 const tl = computeAccountTimeline(accId);
-                document.getElementById('accDetailBal').textContent = fmtMoney(tl.finalBalance);
+                document.getElementById('accDetailBal').textContent = isUsd
+                    ? (fmtUsd(tl.finalBalance) + ' (≈ ' + fmtMoney(tl.finalBalance * state.usdRate) + ')')
+                    : fmtMoney(tl.finalBalance);
                 const q = document.getElementById('accDetailSearch').value.trim().toLowerCase();
                 const period = document.getElementById('accDetailPeriod').value;
                 const filtered = tl.chronological.slice().reverse().filter(function (t) {
@@ -2452,8 +2540,8 @@
                     if ((t.type === 'income' && t.accountId === accId) || (t.type === 'transfer' && t.toAccountId === accId)) inc += a;
                     else if ((t.type === 'expense' && t.accountId === accId) || (t.type === 'transfer' && t.fromAccountId === accId)) exp += a;
                 });
-                document.getElementById('accDetailInc').textContent = fmtMoney(inc);
-                document.getElementById('accDetailExp').textContent = fmtMoney(exp);
+                document.getElementById('accDetailInc').textContent = isUsd ? fmtUsd(inc) : fmtMoney(inc);
+                document.getElementById('accDetailExp').textContent = isUsd ? fmtUsd(exp) : fmtMoney(exp);
 
                 const groups = {};
                 filtered.forEach(function (t) {
@@ -2473,8 +2561,11 @@
             function renderHistory() {
                 const effMap = getAllEffectiveAmounts();
 
-                // 1. Thẻ Tài chính hiện tại
-                const walletBal = Object.keys(state.accounts).reduce(function (s, id) { return s + getAccountBalance(id); }, 0);
+                // 1. Thẻ Tài chính hiện tại (bao gồm ví VNĐ + ví USD quy đổi theo tỷ giá)
+                const walletBal = Object.keys(state.accounts).reduce(function (s, id) {
+                    const b = getAccountBalance(id);
+                    return s + (isUsdAccount(id) ? b * state.usdRate : b);
+                }, 0);
                 const savingPrincipal = Object.keys(state.savings).reduce(function (s, id) {
                     const sv = state.savings[id];
                     return s + (sv && sv.status === 'active' ? (Number(sv.principal) || 0) : 0);
@@ -2691,8 +2782,58 @@
                 else if (state.view === 'accounts') renderAccounts();
                 else if (state.view === 'accountDetail') renderAccountDetail();
                 else if (state.view === 'history') renderHistory();
+                else if (state.view === 'more') renderMoreUsdRate();
                 else if (state.view === 'categories') renderCategories();
                 else if (state.view === 'users') renderUsers();
+            }
+
+            function renderMoreUsdRate() {
+                const input = document.getElementById('moreUsdRateInput');
+                const btnEdit = document.getElementById('btnUsdRateEdit');
+                const btnSave = document.getElementById('btnUsdRateSave');
+                const badge = document.getElementById('moreUsdRateBadge');
+                if (!input || !btnEdit || !btnSave || !badge) return;
+                input.value = fmtInputMoney(state.usdRate);
+                input.disabled = true;
+                input.style.background = '#f3f4f6';
+                input.style.color = '#6b7280';
+                btnEdit.classList.remove('hidden');
+                btnSave.classList.add('hidden');
+                badge.textContent = 'Đã khóa';
+                badge.style.background = '#dcfce7';
+                badge.style.color = '#166534';
+            }
+
+            function enableUsdRateEdit() {
+                const input = document.getElementById('moreUsdRateInput');
+                const btnEdit = document.getElementById('btnUsdRateEdit');
+                const btnSave = document.getElementById('btnUsdRateSave');
+                const badge = document.getElementById('moreUsdRateBadge');
+                if (!input || !btnEdit || !btnSave || !badge) return;
+                input.disabled = false;
+                input.style.background = '#ffffff';
+                input.style.color = 'var(--text-main)';
+                btnEdit.classList.add('hidden');
+                btnSave.classList.remove('hidden');
+                badge.textContent = 'Đang sửa';
+                badge.style.background = '#fef3c7';
+                badge.style.color = '#92400e';
+                input.focus();
+            }
+
+            function confirmUsdRate() {
+                const input = document.getElementById('moreUsdRateInput');
+                if (!input) return;
+                const v = parseMoney(input.value);
+                if (v <= 0) {
+                    showToast('Vui lòng nhập tỷ giá hợp lệ!');
+                    input.focus();
+                    return;
+                }
+                state.usdRate = v;
+                try { localStorage.setItem(USD_RATE_KEY, String(v)); } catch (e) {}
+                renderMoreUsdRate();
+                showToast('Đã cập nhật tỷ giá: 1 USD = ' + fmtInputMoney(v) + ' ₫');
             }
 
             function renderCategories() {
@@ -2772,31 +2913,74 @@
             }
 
             // TRANSACTION CRUD
-            function populateAccSelect(elId, selectedId) {
+            function populateAccSelect(elId, selectedId, allowUsd) {
                 const sel = document.getElementById(elId);
                 if (!sel) return;
-                const ids = Object.keys(state.accounts);
+                const ids = Object.keys(state.accounts).filter(function (id) {
+                    if (allowUsd) return true;
+                    return !isUsdAccount(id);
+                });
                 sel.innerHTML = ids.map(function (id) {
-                    return '<option value="' + id + '">' + escapeHtml(state.accounts[id].name) + '</option>';
+                    const a = state.accounts[id];
+                    const cur = a.currency === 'USD' ? ' [USD]' : '';
+                    return '<option value="' + id + '">' + escapeHtml(a.name + cur) + '</option>';
                 }).join('');
-                if (selectedId && state.accounts[selectedId]) sel.value = selectedId;
+                if (selectedId && ids.indexOf(selectedId) !== -1) sel.value = selectedId;
             }
 
-            function populateTxCategoryOptions(selectedId) {
-                const hiddenInput = document.getElementById('txCategory');
-                const iconEl = document.getElementById('txCatDisplayIcon');
-                const textEl = document.getElementById('txCatDisplayText');
-                if (hiddenInput) hiddenInput.value = selectedId || '';
-                if (!iconEl || !textEl) return;
-                if (selectedId && state.categories[selectedId]) {
-                    const info = getCatLabel(selectedId);
-                    iconEl.textContent = info.icon || '🏷️';
-                    textEl.textContent = info.text;
-                    textEl.classList.remove('cat-picker-placeholder');
+            function onTxAmountInput(input) {
+                const accId = document.getElementById('txAccount').value;
+                const isUsd = isUsdAccount(accId);
+                if (isUsd) {
+                    input.value = String(input.value || '').replace(/[^0-9.\-]/g, '');
+                    if (state.txType === 'transfer') {
+                        const usdVal = parseUsd(input.value);
+                        const vndEl = document.getElementById('txVndReceiveAmount');
+                        if (vndEl) {
+                            vndEl.value = usdVal > 0 ? fmtInputMoney(Math.round(usdVal * state.usdRate)) : '';
+                        }
+                    }
                 } else {
-                    iconEl.textContent = '🏷️';
-                    textEl.textContent = 'Chọn hạng mục';
-                    textEl.classList.add('cat-picker-placeholder');
+                    formatLiveMoney(input);
+                }
+            }
+
+            function onTxAccountChange() {
+                const accId = document.getElementById('txAccount').value;
+                const isUsd = isUsdAccount(accId);
+                const amtLabel = document.getElementById('txAmountLabel');
+                const vndGroup = document.getElementById('txVndReceiveGroup');
+                if (state.txType === 'transfer') {
+                    if (amtLabel) amtLabel.textContent = isUsd ? 'Số tiền chuyển (USD $)' : 'Số tiền (VNĐ)';
+                    if (vndGroup) vndGroup.classList.toggle('hidden', !isUsd);
+                    if (isUsd) {
+                        const usdVal = parseUsd(document.getElementById('txAmount').value);
+                        const vndEl = document.getElementById('txVndReceiveAmount');
+                        if (vndEl && !state.editingTxId) {
+                            vndEl.value = usdVal > 0 ? fmtInputMoney(Math.round(usdVal * state.usdRate)) : '';
+                        }
+                    }
+                } else {
+                    if (amtLabel) amtLabel.textContent = isUsd ? 'Số tiền (USD $)' : 'Số tiền (VNĐ)';
+                    if (vndGroup) vndGroup.classList.add('hidden');
+                }
+                const exEl = document.getElementById('txExclude');
+                if (exEl && isUsd && !state.editingTxId) {
+                    exEl.checked = true;
+                }
+            }
+
+            function onUsdRateChange(input) {
+                formatLiveMoney(input);
+                const v = parseMoney(input.value);
+                if (v > 0) {
+                    state.usdRate = v;
+                    try { localStorage.setItem(USD_RATE_KEY, String(v)); } catch (e) {}
+                    const totalUsd = Object.keys(state.accounts).reduce(function (s, id) {
+                        return isUsdAccount(id) ? s + getAccountBalance(id) : s;
+                    }, 0);
+                    const convEl = document.getElementById('accUsdConverted');
+                    if (convEl) convEl.textContent = '≈ ' + fmtMoney(totalUsd * state.usdRate);
                 }
             }
 
@@ -2988,34 +3172,56 @@
                 const cpLabel = document.getElementById('txCounterpartyLabel');
                 if (!hintEl || !amtLabel || !cpLabel) return;
 
+                const isUsd = isUsdAccount(document.getElementById('txAccount').value);
+                const unitLabel = isUsd ? '(USD $)' : '(VNĐ)';
+
                 if (catId === SYS_ADJ_DEC || catId === SYS_ADJ_INC) {
                     hintEl.innerHTML = 'Nhập <strong>số dư thực tế hiện tại</strong> của ví. Hệ thống sẽ tự động tính chênh lệch.';
                     hintEl.classList.remove('hidden');
-                    amtLabel.textContent = 'Số dư thực tế sau điều chỉnh (VNĐ)';
+                    amtLabel.textContent = 'Số dư thực tế sau điều chỉnh ' + unitLabel;
                 } else if (catId === SYS_BORROW) {
                     hintEl.innerHTML = 'Khoản này sẽ được ghi nhận vào <strong>Sổ Nợ (Phải trả)</strong>.';
                     hintEl.classList.remove('hidden');
-                    amtLabel.textContent = 'Số tiền đi vay (VNĐ)';
+                    amtLabel.textContent = 'Số tiền đi vay ' + unitLabel;
                     cpLabel.textContent = 'Vay của ai';
                 } else if (catId === SYS_LEND) {
                     hintEl.innerHTML = 'Khoản này sẽ được ghi nhận vào <strong>Sổ Nợ (Phải thu)</strong>.';
                     hintEl.classList.remove('hidden');
-                    amtLabel.textContent = 'Số tiền cho vay (VNĐ)';
+                    amtLabel.textContent = 'Số tiền cho vay ' + unitLabel;
                     cpLabel.textContent = 'Cho ai vay';
                 } else if (catId === SYS_REPAY) {
                     hintEl.innerHTML = 'Khoản này sẽ trừ vào số nợ <strong>Phải trả</strong> trong Sổ Nợ.';
                     hintEl.classList.remove('hidden');
-                    amtLabel.textContent = 'Số tiền trả nợ (VNĐ)';
+                    amtLabel.textContent = 'Số tiền trả nợ ' + unitLabel;
                     cpLabel.textContent = 'Trả nợ cho ai';
                 } else if (catId === SYS_COLLECT) {
                     hintEl.innerHTML = 'Khoản này sẽ trừ vào số nợ <strong>Phải thu</strong> trong Sổ Nợ.';
                     hintEl.classList.remove('hidden');
-                    amtLabel.textContent = 'Số tiền thu nợ (VNĐ)';
+                    amtLabel.textContent = 'Số tiền thu nợ ' + unitLabel;
                     cpLabel.textContent = 'Thu nợ từ ai';
                 } else {
                     hintEl.classList.add('hidden');
-                    amtLabel.textContent = 'Số tiền (VNĐ)';
+                    amtLabel.textContent = 'Số tiền ' + unitLabel;
                     cpLabel.textContent = state.txType === 'income' ? 'Thu từ ai' : 'Chi cho ai';
+                }
+            }
+
+            function populateTxCategoryOptions(selectedCatId) {
+                const hiddenInput = document.getElementById('txCategory');
+                const iconEl = document.getElementById('txCatDisplayIcon');
+                const textEl = document.getElementById('txCatDisplayText');
+                if (!hiddenInput || !iconEl || !textEl) return;
+
+                hiddenInput.value = selectedCatId || '';
+                if (selectedCatId && state.categories[selectedCatId]) {
+                    const info = getCatLabel(selectedCatId);
+                    iconEl.textContent = info.icon || '🏷️';
+                    textEl.textContent = info.text;
+                    textEl.classList.remove('cat-picker-placeholder');
+                } else {
+                    iconEl.textContent = '🏷️';
+                    textEl.textContent = 'Chọn hạng mục';
+                    textEl.classList.add('cat-picker-placeholder');
                 }
             }
 
@@ -3025,6 +3231,11 @@
                     btn.classList.toggle('active', btn.getAttribute('data-txtype') === type);
                 });
                 const isTrf = type === 'transfer';
+                const allowUsdSource = (type === 'income' || type === 'transfer');
+                const curAcc = document.getElementById('txAccount').value;
+                populateAccSelect('txAccount', curAcc, allowUsdSource);
+                populateAccSelect('txToAccount', document.getElementById('txToAccount').value, false);
+
                 document.getElementById('txCatGroup').classList.toggle('hidden', isTrf);
                 document.getElementById('txToAccGroup').classList.toggle('hidden', !isTrf);
                 document.getElementById('txCounterpartyGroup').classList.toggle('hidden', isTrf);
@@ -3033,28 +3244,30 @@
                 if (!isTrf) {
                     populateTxCategoryOptions(selectedCatId || '');
                     onTxCategoryChange();
+                    document.getElementById('txVndReceiveGroup').classList.add('hidden');
                 } else {
                     document.getElementById('txSpecialHint').classList.add('hidden');
-                    document.getElementById('txAmountLabel').textContent = 'Số tiền (VNĐ)';
                 }
+                onTxAccountChange();
             }
 
             function openTxModal(id, presetAccId) {
                 state.editingTxId = id || null;
-                populateAccSelect('txAccount', presetAccId || state.activeAccountId);
-                populateAccSelect('txToAccount');
                 if (id && state.transactions[id]) {
                     const t = state.transactions[id];
                     document.getElementById('txModalTitle').textContent = 'Sửa giao dịch';
                     setTxType(t.type || 'expense', t.categoryId || '');
+                    const isUsdSrc = (t.type === 'transfer' && isUsdAccount(t.fromAccountId)) || (t.type !== 'transfer' && isUsdAccount(t.accountId));
                     const amtVal = t.isAdjustment && t.targetBalance != null ? t.targetBalance : (t.amount || 0);
-                    document.getElementById('txAmount').value = fmtInputMoney(amtVal);
+                    document.getElementById('txAmount').value = isUsdSrc ? String(amtVal) : fmtInputMoney(amtVal);
                     document.getElementById('txCounterparty').value = t.counterparty || '';
                     if (t.type === 'transfer') {
-                        document.getElementById('txAccount').value = t.fromAccountId || '';
-                        document.getElementById('txToAccount').value = t.toAccountId || '';
+                        populateAccSelect('txAccount', t.fromAccountId || '', true);
+                        populateAccSelect('txToAccount', t.toAccountId || '', false);
+                        document.getElementById('txVndReceiveAmount').value = t.receiveAmount != null ? fmtInputMoney(t.receiveAmount) : '';
                     } else {
-                        document.getElementById('txAccount').value = t.accountId || '';
+                        populateAccSelect('txAccount', t.accountId || '', t.type === 'income');
+                        document.getElementById('txVndReceiveAmount').value = '';
                     }
                     document.getElementById('txDate').value = t.date || todayStr();
                     document.getElementById('txTime').value = t.time || nowTimeStr();
@@ -3062,23 +3275,33 @@
                     document.getElementById('txExclude').checked = !!t.excludeReport;
                 } else {
                     document.getElementById('txModalTitle').textContent = 'Thêm giao dịch';
-                    setTxType('expense', '');
+                    const defaultType = (presetAccId && isUsdAccount(presetAccId)) ? 'income' : 'expense';
+                    setTxType(defaultType, '');
+                    populateAccSelect('txAccount', presetAccId || state.activeAccountId, defaultType === 'income');
+                    populateAccSelect('txToAccount', null, false);
                     document.getElementById('txAmount').value = '';
+                    document.getElementById('txVndReceiveAmount').value = '';
                     document.getElementById('txCounterparty').value = '';
                     document.getElementById('txDate').value = todayStr();
                     document.getElementById('txTime').value = nowTimeStr();
                     document.getElementById('txNote').value = '';
                     document.getElementById('txExclude').checked = false;
                 }
+                onTxAccountChange();
                 openModal('txModal');
             }
 
             async function saveTx() {
-                const amt = parseMoney(document.getElementById('txAmount').value);
+                const accIdForParse = document.getElementById('txAccount').value;
+                const isUsdFrom = isUsdAccount(accIdForParse);
+                const isUsdTx = (state.txType === 'income' || state.txType === 'transfer') && isUsdFrom;
+                const amt = isUsdTx
+                    ? parseUsd(document.getElementById('txAmount').value)
+                    : parseMoney(document.getElementById('txAmount').value);
                 const date = document.getElementById('txDate').value || todayStr();
                 const time = document.getElementById('txTime').value || nowTimeStr();
                 const note = document.getElementById('txNote').value.trim();
-                const excludeReport = document.getElementById('txExclude').checked;
+                const excludeReport = isUsdTx ? true : document.getElementById('txExclude').checked;
                 const counterparty = document.getElementById('txCounterparty').value.trim();
                 const id = state.editingTxId || ('tx_' + Date.now());
                 const existing = state.editingTxId ? (state.transactions[state.editingTxId] || {}) : {};
@@ -3089,9 +3312,18 @@
                     const toAcc = document.getElementById('txToAccount').value;
                     if (!fromAcc || !toAcc || fromAcc === toAcc) { showToast('Vui lòng chọn 2 ví khác nhau!'); return; }
                     if (amt <= 0) { showToast('Vui lòng nhập số tiền hợp lệ!'); return; }
+                    let receiveAmount = null;
+                    if (isUsdFrom) {
+                        receiveAmount = parseMoney(document.getElementById('txVndReceiveAmount').value);
+                        if (receiveAmount <= 0) {
+                            showToast('Vui lòng nhập số tiền VNĐ nhận được!');
+                            return;
+                        }
+                    }
                     payload = {
                         id: id, type: 'transfer', amount: amt,
                         fromAccountId: fromAcc, toAccountId: toAcc,
+                        receiveAmount: receiveAmount,
                         date: date, time: time, note: note, excludeReport: true,
                         createdAt: existing.createdAt || new Date().toISOString(),
                         createdBy: existing.createdBy || (state.user ? state.user.username : 'admin')
@@ -3335,25 +3567,47 @@
             }
 
             // ACCOUNTS CRUD
+            function onAccCurrencyChange() {
+                const cur = document.getElementById('accCurrency').value;
+                const lbl = document.getElementById('accInitBalLabel');
+                if (lbl) lbl.textContent = cur === 'USD' ? 'Số dư ban đầu (USD $)' : 'Số dư ban đầu (VNĐ)';
+                if (cur === 'USD' && document.getElementById('accIcon').value === '💳') {
+                    document.getElementById('accIcon').value = '💵';
+                }
+            }
+
+            function formatAccInitBal(input) {
+                const cur = document.getElementById('accCurrency').value;
+                if (cur === 'USD') {
+                    input.value = String(input.value || '').replace(/[^0-9.\-]/g, '');
+                } else {
+                    formatLiveMoney(input, true);
+                }
+            }
+
             function openAccountModal(id) {
                 if (!isAdmin()) return;
                 state.editingAccId = id || null;
                 if (id && state.accounts[id]) {
                     const a = state.accounts[id];
+                    const isUsd = a.currency === 'USD';
                     document.getElementById('accModalTitle').textContent = 'Sửa tài khoản';
                     document.getElementById('accName').value = a.name || '';
                     document.getElementById('accType').value = a.type || 'bank';
-                    document.getElementById('accInitBal').value = fmtInputMoney(a.initialBalance || 0);
+                    document.getElementById('accCurrency').value = isUsd ? 'USD' : 'VND';
+                    document.getElementById('accInitBal').value = isUsd ? String(a.initialBalance || 0) : fmtInputMoney(a.initialBalance || 0);
                     document.getElementById('accNote').value = a.note || '';
                     document.getElementById('accIcon').value = a.icon || '💳';
                 } else {
                     document.getElementById('accModalTitle').textContent = 'Thêm tài khoản';
                     document.getElementById('accName').value = '';
                     document.getElementById('accType').value = 'bank';
+                    document.getElementById('accCurrency').value = 'VND';
                     document.getElementById('accInitBal').value = '0';
                     document.getElementById('accNote').value = '';
                     document.getElementById('accIcon').value = '💳';
                 }
+                onAccCurrencyChange();
                 openModal('accModal');
             }
 
@@ -3361,12 +3615,17 @@
                 const name = document.getElementById('accName').value.trim();
                 if (!name) { showToast('Vui lòng nhập tên tài khoản!'); return; }
                 const id = state.editingAccId || ('acc_' + Date.now());
+                const currency = document.getElementById('accCurrency').value || 'VND';
+                const initBal = currency === 'USD'
+                    ? parseUsd(document.getElementById('accInitBal').value)
+                    : parseMoney(document.getElementById('accInitBal').value);
                 const obj = {
                     id: id, name: name,
                     type: document.getElementById('accType').value,
-                    initialBalance: parseMoney(document.getElementById('accInitBal').value),
+                    currency: currency,
+                    initialBalance: initBal,
                     note: document.getElementById('accNote').value.trim(),
-                    icon: document.getElementById('accIcon').value.trim() || '💳'
+                    icon: document.getElementById('accIcon').value.trim() || (currency === 'USD' ? '💵' : '💳')
                 };
                 await fbFetch('/workspace/accounts/' + id + '.json', { method: 'PUT', body: JSON.stringify(obj) });
                 closeModal('accModal');
@@ -3678,6 +3937,13 @@
                 openAccountModal: openAccountModal,
                 saveAccount: saveAccount,
                 deleteAccount: deleteAccount,
+                onAccCurrencyChange: onAccCurrencyChange,
+                formatAccInitBal: formatAccInitBal,
+                onTxAccountChange: onTxAccountChange,
+                onTxAmountInput: onTxAmountInput,
+                onUsdRateChange: onUsdRateChange,
+                enableUsdRateEdit: enableUsdRateEdit,
+                confirmUsdRate: confirmUsdRate,
                 openAccountDetail: openAccountDetail,
                 openCategoryModal: openCategoryModal,
                 saveCategory: saveCategory,
