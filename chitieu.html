@@ -69,14 +69,27 @@
         .btn-success { background: var(--green); color: #fff; }
         .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 10px; }
 
-        .form-group { margin-bottom: 13px; }
+        .form-group { margin-bottom: 13px; min-width: 0; }
         .form-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-sub); margin-bottom: 5px; }
         .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-row-2 > * { min-width: 0; }
+        .date-time-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+        .date-time-row > * { min-width: 0; }
         .form-control {
-            width: 100%; padding: 11px 13px; border: 1.5px solid var(--pink-border);
+            width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+            padding: 11px 13px; border: 1.5px solid var(--pink-border);
             border-radius: 13px; background: #fff; color: var(--text-main); outline: none;
         }
+        input[type="date"].form-control,
+        input[type="time"].form-control {
+            width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+            -webkit-appearance: none; appearance: none; min-height: 44px;
+        }
         .form-control:focus { border-color: var(--pink-main); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18); }
+
+        @media (max-width: 480px) {
+            .date-time-row { grid-template-columns: 1fr; gap: 10px; }
+        }
 
         /* Auth Screen */
         .auth-screen {
@@ -204,12 +217,8 @@
         }
         .debt-person-row:last-child { border-bottom: none; }
         .debt-person-row:hover { background: #fff5f9; }
-        .debt-person-stats {
-            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 12px;
-        }
-        .debt-summary-grid {
-            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px;
-        }
+        .debt-person-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 12px; }
+        .debt-summary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
         .debt-sum-box {
             background: #fff5f9; border: 1px solid var(--pink-border); border-radius: 12px;
             padding: 8px 10px; text-align: center;
@@ -827,7 +836,7 @@
                     <label class="form-label">Đến tài khoản / Ví</label>
                     <select id="txToAccount" class="form-control"></select>
                 </div>
-                <div class="form-row-2">
+                <div class="date-time-row">
                     <div class="form-group">
                         <label class="form-label">Ngày</label>
                         <input id="txDate" class="form-control" type="date">
@@ -889,7 +898,7 @@
                     <label class="form-label">Số tiền gốc (VNĐ)</label>
                     <input id="savPrincipal" class="form-control" type="text" inputmode="numeric" placeholder="100.000.000" oninput="App.formatLiveMoney(this)">
                 </div>
-                <div class="form-row-2">
+                <div class="date-time-row">
                     <div class="form-group">
                         <label class="form-label">Ngày gửi</label>
                         <input id="savDate" class="form-control" type="date">
@@ -925,7 +934,7 @@
                     <label class="form-label">Tổng tiền thực nhận (Gốc + Lãi, VNĐ)</label>
                     <input id="settleTotal" class="form-control" type="text" inputmode="numeric" placeholder="0" oninput="App.formatLiveMoney(this)">
                 </div>
-                <div class="form-row-2">
+                <div class="date-time-row">
                     <div class="form-group">
                         <label class="form-label">Ngày tất toán</label>
                         <input id="settleDate" class="form-control" type="date">
@@ -961,7 +970,7 @@
                     <label id="debtAccLabel" class="form-label">Tài khoản thực hiện</label>
                     <select id="debtAcc" class="form-control"></select>
                 </div>
-                <div class="form-row-2">
+                <div class="date-time-row">
                     <div class="form-group">
                         <label class="form-label">Ngày</label>
                         <input id="debtDate" class="form-control" type="date">
@@ -1098,6 +1107,7 @@
 
         const App = (function () {
             const SESSION_KEY = 'hk_expense_session_v1';
+            const CACHE_KEY = 'hk_expense_cache_v1';
             const CHART_COLORS = ['#ec4899', '#ff7eb3', '#f59e0b', '#10b981', '#8b5cf6', '#0ea5e9', '#64748b'];
 
             // Locked system category IDs (chỉ khóa xóa bên trong tab Hạng mục thu/chi)
@@ -1205,6 +1215,31 @@
             }
 
             function isAdmin() { return !!(state.user && state.user.role === 'admin'); }
+
+            function saveLocalCache() {
+                try {
+                    localStorage.setItem(CACHE_KEY, JSON.stringify({
+                        accounts: state.accounts,
+                        categories: state.categories,
+                        transactions: state.transactions,
+                        savings: state.savings
+                    }));
+                } catch (e) {}
+            }
+
+            function loadLocalCache() {
+                try {
+                    const raw = localStorage.getItem(CACHE_KEY);
+                    if (!raw) return false;
+                    const data = JSON.parse(raw);
+                    state.accounts = data.accounts || {};
+                    const sys = getSystemCategories();
+                    state.categories = Object.assign({}, sys, data.categories || {});
+                    state.transactions = data.transactions || {};
+                    state.savings = data.savings || {};
+                    return true;
+                } catch (e) { return false; }
+            }
 
             async function sha256(str) {
                 try {
@@ -1330,6 +1365,7 @@
                 }
                 state.categories = categories;
                 state.expandedCats.c_kid = true;
+                saveLocalCache();
             }
 
             async function syncData(notify) {
@@ -1346,6 +1382,7 @@
                     state.transactions = txs || {};
                     state.savings = savs || {};
                     if (isAdmin()) state.users = (await fbFetch('/users.json')) || {};
+                    saveLocalCache();
                     const syncEl = document.getElementById('dashSyncStatus');
                     if (syncEl) syncEl.textContent = 'Đã đồng bộ';
                     updateCounterpartyDatalist();
@@ -1355,9 +1392,14 @@
                     }
                     if (notify) showToast('Đã đồng bộ dữ liệu!');
                 } catch (e) {
+                    const hasCache = loadLocalCache();
                     const syncEl = document.getElementById('dashSyncStatus');
-                    if (syncEl) syncEl.textContent = 'Lỗi kết nối';
-                    showToast('Không thể kết nối Firebase!');
+                    if (syncEl) syncEl.textContent = hasCache ? 'Ngoại tuyến (Cache)' : 'Lỗi kết nối';
+                    if (hasCache) {
+                        updateCounterpartyDatalist();
+                        renderAll();
+                    }
+                    if (notify) showToast(hasCache ? 'Đang dùng dữ liệu ngoại tuyến!' : 'Không thể kết nối Firebase!');
                 }
             }
 
@@ -1409,6 +1451,7 @@
                 } catch (e) {
                     if (username === 'admin' && pass === 'Admin@2026') {
                         state.user = { username: 'admin', displayName: 'Quản trị viên', role: 'admin' };
+                        loadLocalCache();
                         saveSession(state.user, remember);
                         enterApp();
                         showToast('Đăng nhập chế độ ngoại tuyến (kiểm tra kết nối Firebase)');
@@ -2066,17 +2109,35 @@
 
             function populateTxCategoryOptions(type, selectedId) {
                 const sel = document.getElementById('txCategory');
-                const cats = Object.keys(state.categories).map(function (id) { return Object.assign({ id: id }, state.categories[id]); }).filter(function (c) { return c.type === type; });
+                const cats = Object.keys(state.categories)
+                    .map(function (id) { return Object.assign({ id: id }, state.categories[id]); })
+                    .filter(function (c) { return c.type === type; });
                 const parents = cats.filter(function (c) { return !c.parentId; });
-                sel.innerHTML = parents.map(function (p) {
+                const normalParents = parents.filter(function (p) { return !p.system && !SYSTEM_CATEGORY_IDS.has(p.id); });
+                const sysParents = parents.filter(function (p) { return !!p.system || SYSTEM_CATEGORY_IDS.has(p.id); });
+
+                let html = '<option value="">-- Chọn hạng mục --</option>';
+                html += normalParents.map(function (p) {
                     const ch = cats.filter(function (c) { return c.parentId === p.id; });
-                    if (!ch.length) return '<option value="' + p.id + '">' + escapeHtml((p.icon || '') + ' ' + p.name) + '</option>';
-                    return '<optgroup label="' + escapeHtml((p.icon || '') + ' ' + p.name) + '">' +
-                        '<option value="' + p.id + '">' + escapeHtml(p.name) + '</option>' +
-                        ch.map(function (c) { return '<option value="' + c.id + '">↳ ' + escapeHtml(c.name) + '</option>'; }).join('') +
+                    if (!ch.length) return '<option value="' + p.id + '">' + escapeHtml((p.icon ? p.icon + ' ' : '') + p.name) + '</option>';
+                    return '<optgroup label="' + escapeHtml((p.icon ? p.icon + ' ' : '') + p.name) + '">' +
+                        ch.map(function (c) {
+                            const chIcon = c.icon ? (c.icon + ' ') : '';
+                            return '<option value="' + c.id + '">↳ ' + escapeHtml(chIcon + c.name) + '</option>';
+                        }).join('') +
                     '</optgroup>';
                 }).join('');
-                if (selectedId) sel.value = selectedId;
+
+                if (sysParents.length) {
+                    html += '<optgroup label="Hệ thống">' +
+                        sysParents.map(function (p) {
+                            return '<option value="' + p.id + '">' + escapeHtml((p.icon ? p.icon + ' ' : '') + p.name) + '</option>';
+                        }).join('') +
+                    '</optgroup>';
+                }
+
+                sel.innerHTML = html;
+                sel.value = selectedId || '';
             }
 
             function openTxModal(txId, presetAccId) {
@@ -2121,6 +2182,11 @@
             async function saveTx() {
                 const rawVal = parseMoney(document.getElementById('txAmount').value);
                 const catId = state.txType !== 'transfer' ? document.getElementById('txCategory').value : '';
+                if (state.txType !== 'transfer' && !catId) {
+                    showToast('Vui lòng chọn hạng mục!');
+                    document.getElementById('txCategory').focus();
+                    return;
+                }
                 const isAdj = (catId === SYS_ADJ_DEC || catId === SYS_ADJ_INC);
                 const accId = document.getElementById('txAccount').value;
                 const date = document.getElementById('txDate').value || todayStr();
