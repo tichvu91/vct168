@@ -263,7 +263,10 @@
         .tx-row {
             display: flex; align-items: center; gap: 10px; padding: 11px 14px;
             border-bottom: 1px solid var(--pink-soft);
+            cursor: pointer;
+            transition: background 0.12s;
         }
+        .tx-row:active { background: #fff5f9; }
         .tx-row:last-child { border-bottom: none; }
         .tx-icon {
             width: 38px; height: 38px; border-radius: 12px; background: var(--pink-soft);
@@ -873,7 +876,10 @@
             gap: 10px;
             padding: 11px 14px;
             border-bottom: 1px solid var(--pink-soft);
+            cursor: pointer;
+            transition: background 0.12s;
         }
+        .simple-tx-row:active { background: #fff5f9; }
         .simple-tx-row:last-child { border-bottom: none; }
     </style>
 </head>
@@ -1321,15 +1327,15 @@
                         <div class="menu-item-left"><span>👥</span><span>Quản trị tài khoản</span></div>
                         <span style="color:var(--text-muted);">›</span>
                     </div>
-                    <div class="menu-item" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                            <div class="menu-item-left"><span>💵</span><span>Tỷ giá (1 USD = VNĐ)</span></div>
-                            <span id="moreUsdRateBadge" class="badge" style="background:#dcfce7;color:#166534;">Đã khóa</span>
+                    <div class="menu-item" style="cursor:default;align-items:center;justify-content:space-between;gap:8px;">
+                        <div class="menu-item-left" style="flex-shrink:0;">
+                            <span>💵</span>
+                            <span>Tỷ giá (1 USD)</span>
                         </div>
-                        <div style="display:flex;gap:8px;align-items:center;">
-                            <input id="moreUsdRateInput" class="form-control" style="flex:1;padding:8px 12px;min-height:40px;font-weight:700;background:#f3f4f6;color:#6b7280;" type="text" inputmode="numeric" value="25.450" disabled oninput="App.formatLiveMoney(this)">
-                            <button id="btnUsdRateEdit" type="button" class="btn btn-secondary btn-sm" style="min-height:40px;padding:0 14px;" onclick="App.enableUsdRateEdit()">Edit</button>
-                            <button id="btnUsdRateSave" type="button" class="btn btn-primary btn-sm hidden" style="min-height:40px;padding:0 14px;" onclick="App.confirmUsdRate()">Xác nhận</button>
+                        <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;flex:1;min-width:0;">
+                            <input id="moreUsdRateInput" class="form-control" style="width:105px;max-width:100%;padding:6px 10px;min-height:34px;font-weight:700;text-align:right;background:#f3f4f6;color:#6b7280;" type="text" inputmode="numeric" value="25.450" disabled oninput="App.formatLiveMoney(this)">
+                            <button id="btnUsdRateEdit" type="button" class="btn btn-secondary btn-sm hidden" style="min-height:34px;padding:0 12px;flex-shrink:0;" onclick="App.enableUsdRateEdit()">Edit</button>
+                            <button id="btnUsdRateSave" type="button" class="btn btn-primary btn-sm hidden" style="min-height:34px;padding:0 12px;flex-shrink:0;" onclick="App.confirmUsdRate()">Lưu</button>
                         </div>
                     </div>
                     <div class="menu-item" onclick="App.syncData(true)">
@@ -1541,7 +1547,10 @@
                     <span>Không tính vào báo cáo Thu/Chi</span>
                     <input id="txExclude" type="checkbox">
                 </label>
-                <button type="button" class="btn btn-primary" style="width:100%;" onclick="App.saveTx()">Lưu giao dịch</button>
+                <div style="display:flex;gap:10px;">
+                    <button id="txDeleteBtn" type="button" class="btn btn-danger hidden" style="flex:0.45;" onclick="App.deleteTxFromModal()">Xóa</button>
+                    <button id="txSaveBtn" type="button" class="btn btn-primary" style="flex:1;" onclick="App.saveTx()">Lưu giao dịch</button>
+                </div>
             </form>
         </div>
     </div>
@@ -2209,13 +2218,18 @@
 
             async function syncData(notify) {
                 try {
-                    const [accs, cats, txs, savs] = await Promise.all([
+                    const [accs, cats, txs, savs, settings] = await Promise.all([
                         fbFetch('/workspace/accounts.json'),
                         fbFetch('/workspace/categories.json'),
                         fbFetch('/workspace/transactions.json'),
-                        fbFetch('/workspace/savings.json')
+                        fbFetch('/workspace/savings.json'),
+                        fbFetch('/workspace/settings.json')
                     ]);
                     state.accounts = accs || {};
+                    if (settings && Number(settings.usdRate) > 0) {
+                        state.usdRate = Number(settings.usdRate);
+                        try { localStorage.setItem(USD_RATE_KEY, String(state.usdRate)); } catch (e) {}
+                    }
                     const sys = getSystemCategories();
                     const mergedCats = Object.assign({}, sys, cats || {});
                     // Lọc bỏ các hạng mục hệ thống cũ bị trùng tên/loại (chỉ giữ ID chuẩn)
@@ -2554,16 +2568,9 @@
                 const cpLabel = (!isTrf && tx.counterparty) ? ((tx.type === 'income' ? 'Từ: ' : 'Cho: ') + tx.counterparty + ' • ') : '';
                 const adjNote = tx.isAdjustment ? ' • Mốc chuẩn: ' + (isUsd ? fmtUsd(tx.targetBalance) : fmtMoney(tx.targetBalance)) : '';
 
-                const actions = isAdmin()
-                    ? '<div class="tx-actions">' +
-                        '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 7px;" title="Sửa" onclick="App.openTxModal(\'' + tx.id + '\')">✎</button>' +
-                        '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 7px;color:var(--red);" title="Xóa" onclick="App.deleteTx(\'' + tx.id + '\')">✕</button>' +
-                      '</div>'
-                    : '';
-
                 const balHtml = (typeof balAfter === 'number') ? '<div class="tx-bal-after">(' + (isUsd ? fmtUsd(balAfter) : fmtMoney(balAfter)) + ')</div>' : '';
 
-                return '<div class="tx-row">' +
+                return '<div class="tx-row" onclick="App.openTxModal(\'' + tx.id + '\')">' +
                     '<div class="tx-icon">' + escapeHtml(catInfo.icon) + '</div>' +
                     '<div class="tx-body">' +
                         '<div class="tx-title">' + escapeHtml(catInfo.text) + usdBadge + skipBadge + '</div>' +
@@ -2573,7 +2580,6 @@
                         '<div class="tx-amt ' + cls + '">' + sign + amtDisplay + '</div>' +
                         balHtml +
                     '</div>' +
-                    actions +
                 '</div>';
             }
 
@@ -3267,13 +3273,7 @@
                 const sign = tx.type === 'income' ? '+' : (tx.type === 'expense' ? '-' : '');
                 const cls = tx.type === 'income' ? 'val-inc' : (tx.type === 'expense' ? 'val-exp' : 'val-trf');
                 const sub = [tx.note, tx.counterparty ? ((tx.type === 'income' ? 'Từ: ' : 'Cho: ') + tx.counterparty) : '', tx.date + (tx.time ? ' ' + tx.time : '')].filter(Boolean).join(' • ');
-                const actions = isAdmin()
-                    ? '<div class="tx-actions">' +
-                        '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 7px;" title="Sửa" onclick="App.openTxModal(\'' + tx.id + '\')">✎</button>' +
-                        '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 7px;color:var(--red);" title="Xóa" onclick="App.deleteTx(\'' + tx.id + '\')">✕</button>' +
-                      '</div>'
-                    : '';
-                return '<div class="simple-tx-row">' +
+                return '<div class="simple-tx-row" onclick="App.openTxModal(\'' + tx.id + '\')">' +
                     '<div class="tx-icon">' + escapeHtml(catInfo.icon) + '</div>' +
                     '<div class="tx-body">' +
                         '<div class="tx-title">' + escapeHtml(catInfo.text) + '</div>' +
@@ -3282,7 +3282,6 @@
                     '<div class="tx-right">' +
                         '<div class="tx-amt ' + cls + '">' + sign + fmtMoney(effAmt) + '</div>' +
                     '</div>' +
-                    actions +
                 '</div>';
             }
 
@@ -3407,37 +3406,31 @@
                 const input = document.getElementById('moreUsdRateInput');
                 const btnEdit = document.getElementById('btnUsdRateEdit');
                 const btnSave = document.getElementById('btnUsdRateSave');
-                const badge = document.getElementById('moreUsdRateBadge');
-                if (!input || !btnEdit || !btnSave || !badge) return;
+                if (!input || !btnEdit || !btnSave) return;
                 input.value = fmtInputMoney(state.usdRate);
                 input.disabled = true;
                 input.style.background = '#f3f4f6';
                 input.style.color = '#6b7280';
-                btnEdit.classList.remove('hidden');
+                btnEdit.classList.toggle('hidden', !isAdmin());
                 btnSave.classList.add('hidden');
-                badge.textContent = 'Đã khóa';
-                badge.style.background = '#dcfce7';
-                badge.style.color = '#166534';
             }
 
             function enableUsdRateEdit() {
+                if (!isAdmin()) return;
                 const input = document.getElementById('moreUsdRateInput');
                 const btnEdit = document.getElementById('btnUsdRateEdit');
                 const btnSave = document.getElementById('btnUsdRateSave');
-                const badge = document.getElementById('moreUsdRateBadge');
-                if (!input || !btnEdit || !btnSave || !badge) return;
+                if (!input || !btnEdit || !btnSave) return;
                 input.disabled = false;
                 input.style.background = '#ffffff';
                 input.style.color = 'var(--text-main)';
                 btnEdit.classList.add('hidden');
                 btnSave.classList.remove('hidden');
-                badge.textContent = 'Đang sửa';
-                badge.style.background = '#fef3c7';
-                badge.style.color = '#92400e';
                 input.focus();
             }
 
-            function confirmUsdRate() {
+            async function confirmUsdRate() {
+                if (!isAdmin()) return;
                 const input = document.getElementById('moreUsdRateInput');
                 if (!input) return;
                 const v = parseMoney(input.value);
@@ -3448,8 +3441,18 @@
                 }
                 state.usdRate = v;
                 try { localStorage.setItem(USD_RATE_KEY, String(v)); } catch (e) {}
-                renderMoreUsdRate();
-                showToast('Đã cập nhật tỷ giá: 1 USD = ' + fmtInputMoney(v) + ' ₫');
+                try {
+                    await fbFetch('/workspace/settings/usdRate.json', {
+                        method: 'PUT',
+                        body: JSON.stringify(v)
+                    });
+                    renderMoreUsdRate();
+                    renderAll();
+                    showToast('Đã đồng bộ tỷ giá: 1 USD = ' + fmtInputMoney(v) + ' ₫');
+                } catch (e) {
+                    renderMoreUsdRate();
+                    showToast('Đã lưu cục bộ, nhưng lỗi đồng bộ Firebase!');
+                }
             }
 
             function renderCategories() {
@@ -3869,9 +3872,11 @@
 
             function openTxModal(id, presetAccId) {
                 state.editingTxId = id || null;
+                const delBtn = document.getElementById('txDeleteBtn');
+                const saveBtn = document.getElementById('txSaveBtn');
                 if (id && state.transactions[id]) {
                     const t = state.transactions[id];
-                    document.getElementById('txModalTitle').textContent = 'Sửa giao dịch';
+                    document.getElementById('txModalTitle').textContent = isAdmin() ? 'Chi tiết / Sửa giao dịch' : 'Chi tiết giao dịch';
                     setTxType(t.type || 'expense', t.categoryId || '');
                     const isUsdSrc = (t.type === 'transfer' && isUsdAccount(t.fromAccountId)) || (t.type !== 'transfer' && isUsdAccount(t.accountId));
                     const amtVal = t.isAdjustment && t.targetBalance != null ? t.targetBalance : (t.amount || 0);
@@ -3889,6 +3894,11 @@
                     document.getElementById('txTime').value = t.time || nowTimeStr();
                     document.getElementById('txNote').value = t.note || '';
                     document.getElementById('txExclude').checked = !!t.excludeReport;
+                    if (delBtn) delBtn.classList.toggle('hidden', !isAdmin());
+                    if (saveBtn) {
+                        saveBtn.textContent = 'Lưu thay đổi';
+                        saveBtn.classList.toggle('hidden', !isAdmin());
+                    }
                 } else {
                     document.getElementById('txModalTitle').textContent = 'Thêm giao dịch';
                     const defaultType = (presetAccId && isUsdAccount(presetAccId)) ? 'income' : 'expense';
@@ -3902,9 +3912,21 @@
                     document.getElementById('txTime').value = nowTimeStr();
                     document.getElementById('txNote').value = '';
                     document.getElementById('txExclude').checked = false;
+                    if (delBtn) delBtn.classList.add('hidden');
+                    if (saveBtn) {
+                        saveBtn.textContent = 'Lưu giao dịch';
+                        saveBtn.classList.remove('hidden');
+                    }
                 }
                 onTxAccountChange();
                 openModal('txModal');
+            }
+
+            function deleteTxFromModal() {
+                if (!state.editingTxId || !isAdmin()) return;
+                const id = state.editingTxId;
+                closeModal('txModal');
+                deleteTx(id);
             }
 
             async function saveTx() {
@@ -4533,6 +4555,7 @@
                 openTxModal: openTxModal,
                 saveTx: saveTx,
                 deleteTx: deleteTx,
+                deleteTxFromModal: deleteTxFromModal,
                 setTxType: setTxType,
                 onTxCategoryChange: onTxCategoryChange,
                 openCategoryPicker: openCategoryPicker,
