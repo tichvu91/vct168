@@ -508,10 +508,86 @@
         }
         .rep-hero-total {
             text-align: center;
-            font-size: 30px;
+            font-size: clamp(24px, 7vw, 32px);
             font-weight: 800;
             letter-spacing: -0.5px;
             margin: 4px 0 16px;
+            word-break: break-word;
+        }
+        .rep-hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .rep-glass-box {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+            color: #fff;
+            transition: background 0.15s, transform 0.1s;
+            min-width: 0;
+        }
+        .rep-glass-box:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.28); }
+        .rep-glass-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+        .rep-glass-arrow {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.24);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .rep-glass-val {
+            font-size: clamp(13.5px, 4vw, 15.5px);
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .rep-trend-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .rep-bars-wrap {
+            flex: 1.35;
+            min-width: 0;
+        }
+        .rep-compare-box {
+            flex: 0.85;
+            text-align: right;
+            font-size: 12.5px;
+            color: var(--text-sub);
+            font-weight: 600;
+            min-width: 0;
+        }
+        .rep-compare-val {
+            font-size: 20px;
+            font-weight: 800;
+            margin-top: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            justify-content: flex-end;
         }
         .rep-hero-grid {
             display: grid;
@@ -715,6 +791,90 @@
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+
+        /* Dashboard Quick Links */
+        .dash-quick-links {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            margin-top: 12px;
+            border-top: 1px solid var(--pink-soft);
+        }
+        .dash-link-btn {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--pink-dark);
+            padding: 4px 2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .dash-link-btn:active { opacity: 0.7; }
+
+        /* Category Report View & Recording History View */
+        .cat-rep-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1.5px solid var(--pink-border);
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: background 0.12s, transform 0.1s;
+        }
+        .cat-rep-card:active { background: #fff5f9; transform: scale(0.99); }
+        .cat-rep-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .cat-rep-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .cat-rep-name {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .cat-rep-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            font-size: 13.5px;
+        }
+        .cat-rep-pct {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 12.5px;
+        }
+        .cat-rep-bar-bg {
+            height: 6px;
+            background: var(--pink-soft);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 9px;
+        }
+        .cat-rep-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+        .simple-tx-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--pink-soft);
+        }
+        .simple-tx-row:last-child { border-bottom: none; }
     </style>
 </head>
 <body>
@@ -856,16 +1016,19 @@
                             <ellipse cx="60" cy="60" rx="44" ry="34" fill="#fff" stroke="#ec4899" stroke-width="3.5"/>
                             <ellipse cx="42" cy="61" rx="4" ry="5.5" fill="#db2777"/>
                             <ellipse cx="78" cy="61" rx="4" ry="5.5" fill="#db2777"/>
-                            <ellipse cx="60" cy="68" rx="5" ry="3.8" fill="#facc15"/>
+                            <ellipse cx="60" cy="69" rx="5" ry="3.5" fill="#facc15"/>
                         </svg>
                     </div>
-                    <div class="balance-badge">Số dư khả dụng</div>
+                    <button id="dashBalModeBtn" type="button" class="balance-badge" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" onclick="App.openBalanceModeModal()">
+                        <span id="dashBalModeLabel">Số dư khả dụng</span>
+                        <span style="font-size:10px;">▾</span>
+                    </button>
                     <div class="balance-main-row">
                         <div id="dashTotalBalance" class="balance-amount">0 ₫</div>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="App.toggleHideBalance()">Ẩn/Hiện</button>
                     </div>
                     <div class="balance-sub-row">
-                        <span>Đang gửi tiết kiệm: <strong id="dashSavingTotal">0 ₫</strong></span>
+                        <span id="dashBalSubText">Đang gửi tiết kiệm: <strong id="dashSavingTotal">0 ₫</strong></span>
                         <strong id="dashSyncStatus" style="color:var(--pink-dark);">Đã đồng bộ</strong>
                     </div>
                 </div>
@@ -896,6 +1059,10 @@
                         <strong id="dashDiff">0 ₫</strong>
                     </div>
                     <div id="dashDonut" class="donut-wrap"></div>
+                    <div class="dash-quick-links">
+                        <button type="button" class="dash-link-btn" onclick="App.openCategoryReport()">Xem báo cáo</button>
+                        <button type="button" class="dash-link-btn" onclick="App.openRecordHistory()">Lịch sử ghi chép</button>
+                    </div>
                 </div>
 
                 <!-- Thu nợ & Trả nợ -->
@@ -1002,20 +1169,30 @@
                 </div>
             </div>
             <div class="container" style="margin-top:12px;">
-                <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-                    <input id="accDetailSearch" class="form-control" style="flex:1;min-width:160px;padding:8px 12px;" type="text" placeholder="Tìm ghi chú, danh mục, người..." oninput="App.renderAccountDetail()">
-                    <select id="accDetailPeriod" class="form-control" style="width:auto;padding:8px 10px;" onchange="App.renderAccountDetail()">
+                <div style="display:flex;gap:8px;margin-bottom:12px;">
+                    <input id="accDetailSearch" class="form-control" style="flex:1;min-width:0;padding:8px 12px;min-height:40px;" type="text" placeholder="Tìm ghi chú, danh mục, người..." oninput="App.renderAccountDetail()">
+                    <select id="accDetailPeriod" class="form-control" style="width:auto;max-width:46%;padding:8px 10px;min-height:40px;" onchange="App.renderAccountDetail()">
                         <option value="all">Toàn bộ thời gian</option>
                         <option value="month">Tháng này</option>
                         <option value="prevMonth">Tháng trước</option>
                         <option value="year">Năm nay</option>
                     </select>
                 </div>
-                <div class="card" style="width:100%;display:flex;flex-direction:column;gap:4px;">
-                    <span style="font-size:13px;font-weight:700;color:var(--text-sub);">Số dư hiện tại</span>
-                    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;">
-                        <strong id="accDetailBal" style="font-size:22px;color:var(--text-main);line-height:1.25;white-space:nowrap;">0 ₫</strong>
-                        <span id="accDetailBalConverted" class="hidden" style="font-size:13.5px;font-weight:700;color:var(--pink-dark);white-space:nowrap;"></span>
+                <div class="card" style="width:100%;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;">
+                    <span style="font-size:13px;font-weight:700;color:var(--text-sub);white-space:nowrap;">Số dư hiện tại</span>
+                    <div style="display:flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:2px 8px;margin-left:auto;">
+                        <strong id="accDetailBal" style="font-size:21px;color:var(--text-main);line-height:1.25;white-space:nowrap;">0 ₫</strong>
+                        <span id="accDetailBalConverted" class="hidden" style="font-size:13px;font-weight:700;color:var(--pink-dark);white-space:nowrap;"></span>
+                    </div>
+                </div>
+                <div class="io-grid" style="margin-bottom:12px;">
+                    <div class="io-box">
+                        <div class="io-box-label">Tổng thu <span style="font-weight:600;font-size:11px;">(gồm chuyển đến)</span></div>
+                        <div id="accDetailInc" class="io-box-val val-inc">0 ₫</div>
+                    </div>
+                    <div class="io-box">
+                        <div class="io-box-label">Tổng chi <span style="font-weight:600;font-size:11px;">(gồm chuyển đi)</span></div>
+                        <div id="accDetailExp" class="io-box-val val-exp">0 ₫</div>
                     </div>
                 </div>
                 <div id="accDetailTxList"></div>
@@ -1196,6 +1373,83 @@
             </div>
             <div class="container" style="margin-top:12px;">
                 <div id="usersListBox"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 5: CATEGORY REPORT (Xem báo cáo) -->
+        <section id="viewCategoryReport" class="hidden">
+            <div class="page-header">
+                <div class="page-header-row">
+                    <button type="button" class="icon-btn-glass" title="Quay lại" onclick="App.switchView('dashboard')">←</button>
+                    <div class="page-title">Báo cáo thu chi</div>
+                    <div style="width:36px;"></div>
+                </div>
+                <div class="pill-tabs" style="margin-top:10px;">
+                    <button id="catRepTabExp" type="button" class="pill-tab active" onclick="App.setCatReportTab('expense')">Chi tiền</button>
+                    <button id="catRepTabInc" type="button" class="pill-tab" onclick="App.setCatReportTab('income')">Thu tiền</button>
+                </div>
+            </div>
+            <div class="container" style="margin-top:12px;">
+                <div class="card" style="padding:10px 12px;margin-bottom:12px;">
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <select id="catRepPeriod" class="form-control" style="flex:1;min-width:130px;padding:8px 10px;min-height:40px;" onchange="App.onCatRepPeriodChange()">
+                            <option value="month">Tháng này</option>
+                            <option value="prevMonth">Tháng trước</option>
+                            <option value="custom">Tháng tùy chọn</option>
+                            <option value="all">Tất cả</option>
+                        </select>
+                        <input id="catRepCustomMonth" class="form-control hidden" style="flex:1;min-width:130px;padding:8px 10px;min-height:40px;" type="month" onchange="App.renderCategoryReport()">
+                    </div>
+                </div>
+
+                <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:13px 16px;">
+                    <span id="catRepTotalLabel" style="font-size:14px;font-weight:700;color:var(--text-sub);">Tổng chi</span>
+                    <strong id="catRepTotalVal" style="font-size:18px;color:var(--text-main);">0 ₫</strong>
+                </div>
+
+                <div class="card">
+                    <div id="catRepDonut" class="donut-wrap"></div>
+                </div>
+
+                <div id="catRepListBox"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 6: RECORD HISTORY (Lịch sử ghi chép) -->
+        <section id="viewRecordHistory" class="hidden">
+            <div class="page-header">
+                <div class="page-header-row">
+                    <button type="button" class="icon-btn-glass" title="Quay lại" onclick="App.switchView('dashboard')">←</button>
+                    <div class="page-title">Lịch sử ghi chép</div>
+                    <div style="width:36px;"></div>
+                </div>
+            </div>
+            <div class="container" style="margin-top:12px;">
+                <div class="card" style="padding:10px 12px;margin-bottom:12px;">
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+                        <select id="recHistPeriod" class="form-control" style="flex:1;min-width:130px;padding:8px 10px;min-height:40px;" onchange="App.onRecHistPeriodChange()">
+                            <option value="month">Tháng này</option>
+                            <option value="prevMonth">Tháng trước</option>
+                            <option value="custom">Tháng tùy chọn</option>
+                            <option value="all">Tất cả</option>
+                        </select>
+                        <input id="recHistCustomMonth" class="form-control hidden" style="flex:1;min-width:130px;padding:8px 10px;min-height:40px;" type="month" onchange="App.renderRecordHistory()">
+                    </div>
+                    <input id="recHistSearch" class="form-control" style="padding:8px 12px;min-height:40px;" type="text" placeholder="Tìm ghi chú, hạng mục, người..." oninput="App.renderRecordHistory()">
+                </div>
+
+                <div class="io-grid" style="margin-bottom:12px;">
+                    <div class="io-box">
+                        <div class="io-box-label">Tổng thu</div>
+                        <div id="recHistInc" class="io-box-val val-inc">0 ₫</div>
+                    </div>
+                    <div class="io-box">
+                        <div class="io-box-label">Tổng chi</div>
+                        <div id="recHistExp" class="io-box-val val-exp">0 ₫</div>
+                    </div>
+                </div>
+
+                <div id="recHistListBox"></div>
             </div>
         </section>
 
@@ -1545,27 +1799,76 @@
         </div>
     </div>
 
+    <!-- MODAL: CATEGORY REPORT DETAIL (Chi tiết giao dịch theo hạng mục) -->
+    <div id="catRepDetailModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width:500px;">
+            <div class="modal-head">
+                <div id="catRepDetailTitle" class="modal-title">Chi tiết hạng mục</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('catRepDetailModal')">Đóng</button>
+            </div>
+            <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;margin-bottom:12px;">
+                <span style="font-size:13.5px;font-weight:700;color:var(--text-sub);">Tổng cộng</span>
+                <strong id="catRepDetailTotal" style="font-size:17px;">0 ₫</strong>
+            </div>
+            <div id="catRepDetailList"></div>
+        </div>
+    </div>
+
     <!-- FULL-SCREEN PAGE: CATEGORY PICKER -->
     <div id="catPickerPage" class="cat-picker-page hidden">
         <div class="cat-picker-head">
             <div class="cat-picker-top">
-                <button type="button" class="cat-picker-back" title="Quay lại giao dịch" onclick="App.closeCategoryPicker()">←</button>
-                <div class="page-title" style="color:var(--text-main);">Chọn hạng mục</div>
+                <button type="button" class="cat-picker-back" onclick="App.closeCategoryPicker()">←</button>
+                <div style="font-size:16px;font-weight:800;color:var(--text-main);">Chọn hạng mục</div>
                 <div style="width:36px;"></div>
             </div>
             <div class="cat-picker-tabs">
                 <button type="button" class="cat-picker-tab active" data-cptab="expense" onclick="App.setCategoryPickerTab('expense')">Chi tiền</button>
                 <button type="button" class="cat-picker-tab" data-cptab="income" onclick="App.setCategoryPickerTab('income')">Thu tiền</button>
-                <button type="button" class="cat-picker-tab" data-cptab="debt" onclick="App.setCategoryPickerTab('debt')">Vay nợ</button>
+                <button type="button" class="cat-picker-tab" data-cptab="debt" onclick="App.setCategoryPickerTab('debt')">Vay / Nợ</button>
             </div>
         </div>
         <div class="cat-picker-search-wrap">
             <div class="cat-picker-search-box">
-                <span style="font-size:16px;color:var(--pink-dark);">🔍</span>
-                <input id="catPickerSearch" type="text" placeholder="Tìm kiếm theo tên hạng mục" oninput="App.renderCategoryPicker()">
+                <span style="color:var(--text-muted);">🔍</span>
+                <input id="catPickerSearch" type="text" placeholder="Tìm hạng mục hoặc tên người..." oninput="App.renderCategoryPicker()">
             </div>
         </div>
         <div id="catPickerList" class="cat-picker-body"></div>
+    </div>
+
+    <!-- MODAL: BALANCE DISPLAY MODE (Hiển thị trên tổng quan) -->
+    <div id="balModeModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width:400px;">
+            <div class="modal-head">
+                <div class="modal-title">Hiển thị trên tổng quan</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('balModeModal')">Đóng</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+                <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1.5px solid var(--pink-border);border-radius:14px;cursor:pointer;background:#fff;">
+                    <div>
+                        <div style="font-weight:800;font-size:14.5px;color:var(--text-main);">Số dư khả dụng</div>
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Các tài khoản VNĐ đang dùng, không gồm Tiết kiệm &amp; USD</div>
+                    </div>
+                    <input type="radio" name="balModeOpt" id="balModeAvailable" value="available" style="width:18px;height:18px;accent-color:var(--pink-dark);flex-shrink:0;">
+                </label>
+                <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1.5px solid var(--pink-border);border-radius:14px;cursor:pointer;background:#fff;">
+                    <div>
+                        <div style="font-weight:800;font-size:14.5px;color:var(--text-main);">Tài sản ròng</div>
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Gồm ví VNĐ, Sổ tiết kiệm và tiền USD quy đổi</div>
+                    </div>
+                    <input type="radio" name="balModeOpt" id="balModeNetWorth" value="netWorth" style="width:18px;height:18px;accent-color:var(--pink-dark);flex-shrink:0;">
+                </label>
+            </div>
+            <label class="toggle-row" style="cursor:pointer;gap:12px;align-items:center;background:#fff5f9;border:1px solid var(--pink-border);">
+                <div style="flex:1;">
+                    <div style="font-weight:800;font-size:13px;color:var(--text-main);">Tính cả Vay &amp; Nợ</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);font-weight:500;margin-top:2px;">Cộng Cho vay (phải thu) và trừ Đi vay (phải trả) khi xem Tài sản ròng</div>
+                </div>
+                <input id="balModeIncludeDebt" type="checkbox" style="width:18px;height:18px;accent-color:var(--pink-dark);flex-shrink:0;">
+            </label>
+            <button type="button" class="btn btn-primary" style="width:100%;" onclick="App.saveBalanceMode()">Xác nhận</button>
+        </div>
     </div>
 
     <!-- MODAL: CONFIRM -->
@@ -1586,6 +1889,8 @@
             const SESSION_KEY = 'hk_expense_session_v1';
             const CACHE_KEY = 'hk_expense_cache_v1';
             const USD_RATE_KEY = 'hk_expense_usd_rate_v1';
+            const BAL_MODE_KEY = 'hk_expense_bal_mode_v1';
+            const BAL_INC_DEBT_KEY = 'hk_expense_bal_inc_debt_v1';
             const CHART_COLORS = ['#ec4899', '#ff7eb3', '#f59e0b', '#10b981', '#8b5cf6', '#0ea5e9', '#64748b'];
 
             // Locked system category IDs (chỉ khóa xóa bên trong tab Hạng mục thu/chi)
@@ -1630,11 +1935,25 @@
                 reportYear: new Date().getFullYear(),
                 reportMonth: new Date().getMonth() + 1,
                 showRepFullHistory: false,
+                catRepTab: 'expense',
+                activeCatRepParentId: null,
                 usdRate: (function () {
                     try {
                         const saved = Number(localStorage.getItem(USD_RATE_KEY));
                         return saved > 0 ? saved : 25450;
                     } catch (e) { return 25450; }
+                })(),
+                balanceMode: (function () {
+                    try {
+                        const m = localStorage.getItem(BAL_MODE_KEY);
+                        return m === 'netWorth' ? 'netWorth' : 'available';
+                    } catch (e) { return 'available'; }
+                })(),
+                netWorthIncludeDebt: (function () {
+                    try {
+                        const v = localStorage.getItem(BAL_INC_DEBT_KEY);
+                        return v === null ? true : (v === '1');
+                    } catch (e) { return true; }
                 })()
             };
 
@@ -1927,6 +2246,9 @@
                     if (state.activeDebtPersonKey && !document.getElementById('debtDetailModal').classList.contains('hidden')) {
                         renderDebtDetailModal(state.activeDebtPersonKey);
                     }
+                    if (state.activeCatRepParentId && !document.getElementById('catRepDetailModal').classList.contains('hidden')) {
+                        openCatRepDetail(state.activeCatRepParentId);
+                    }
                     if (notify) showToast('Đã đồng bộ dữ liệu!');
                 } catch (e) {
                     const hasCache = loadLocalCache();
@@ -2032,7 +2354,7 @@
 
             function switchView(name) {
                 state.view = name;
-                ['Dashboard', 'Accounts', 'AccountDetail', 'History', 'More', 'Categories', 'Users'].forEach(function (v) {
+                ['Dashboard', 'Accounts', 'AccountDetail', 'History', 'More', 'Categories', 'Users', 'CategoryReport', 'RecordHistory'].forEach(function (v) {
                     const el = document.getElementById('view' + v);
                     if (el) el.classList.add('hidden');
                 });
@@ -2043,6 +2365,7 @@
                     const nav = btn.getAttribute('data-nav');
                     const isActive = (nav === name) ||
                         (name === 'accountDetail' && nav === 'accounts') ||
+                        ((name === 'categoryReport' || name === 'recordHistory') && nav === 'dashboard') ||
                         ((name === 'categories' || name === 'users') && nav === 'more');
                     btn.classList.toggle('active', isActive);
                 });
@@ -2050,8 +2373,9 @@
                 window.scrollTo(0, 0);
             }
 
-            function inPeriod(dateStr, period) {
+            function inPeriod(dateStr, period, customYm) {
                 if (!dateStr || period === 'all') return true;
+                if (period === 'custom') return customYm ? dateStr.startsWith(customYm) : true;
                 const now = new Date();
                 const ymNow = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
                 if (period === 'month') return dateStr.startsWith(ymNow);
@@ -2255,19 +2579,46 @@
 
             function renderDashboard() {
                 const effMap = getAllEffectiveAmounts();
-                const totalBal = Object.keys(state.accounts).reduce(function (s, id) {
+                const vndBal = Object.keys(state.accounts).reduce(function (s, id) {
                     if (isUsdAccount(id)) return s;
                     return s + getAccountBalance(id);
                 }, 0);
-                document.getElementById('dashTotalBalance').textContent = state.hideBalance ? '••••••••' : fmtMoney(totalBal);
+                const usdBalVnd = Object.keys(state.accounts).reduce(function (s, id) {
+                    if (!isUsdAccount(id)) return s;
+                    return s + getAccountBalance(id) * state.usdRate;
+                }, 0);
 
                 const activeSaving = Object.keys(state.savings).reduce(function (s, id) {
                     const sv = state.savings[id];
                     return s + (sv && sv.status === 'active' ? (Number(sv.principal) || 0) : 0);
                 }, 0);
-                document.getElementById('dashSavingTotal').textContent = fmtMoney(activeSaving);
 
                 const ds = getDebtGroupedByPerson();
+                const isNetWorth = state.balanceMode === 'netWorth';
+                let displayTotal = vndBal;
+                if (isNetWorth) {
+                    displayTotal = vndBal + usdBalVnd + activeSaving;
+                    if (state.netWorthIncludeDebt) {
+                        displayTotal = displayTotal + ds.totalLendRem - ds.totalBorrowRem;
+                    }
+                }
+
+                const modeLabelEl = document.getElementById('dashBalModeLabel');
+                if (modeLabelEl) modeLabelEl.textContent = isNetWorth ? 'Tài sản ròng' : 'Số dư khả dụng';
+                document.getElementById('dashTotalBalance').textContent = state.hideBalance ? '••••••••' : fmtMoney(displayTotal);
+
+                const subTextEl = document.getElementById('dashBalSubText');
+                if (subTextEl) {
+                    if (isNetWorth) {
+                        subTextEl.innerHTML = (state.netWorthIncludeDebt ? 'Gồm tiết kiệm, USD &amp; Vay/Nợ' : 'Gồm tiết kiệm &amp; USD (chưa tính Vay/Nợ)');
+                    } else {
+                        subTextEl.innerHTML = 'Đang gửi tiết kiệm: <strong id="dashSavingTotal">' + fmtMoney(activeSaving) + '</strong>';
+                    }
+                } else {
+                    const savEl = document.getElementById('dashSavingTotal');
+                    if (savEl) savEl.textContent = fmtMoney(activeSaving);
+                }
+
                 document.getElementById('dashBorrowTotal').textContent = fmtMoney(ds.totalBorrowRem);
                 document.getElementById('dashLendTotal').textContent = fmtMoney(ds.totalLendRem);
 
@@ -2789,6 +3140,267 @@
                 else if (state.view === 'more') renderMoreUsdRate();
                 else if (state.view === 'categories') renderCategories();
                 else if (state.view === 'users') renderUsers();
+                else if (state.view === 'categoryReport') renderCategoryReport();
+                else if (state.view === 'recordHistory') renderRecordHistory();
+            }
+
+            function currentYmStr() {
+                const d = new Date();
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            }
+
+            function openCategoryReport() {
+                const cm = document.getElementById('catRepCustomMonth');
+                if (cm && !cm.value) cm.value = currentYmStr();
+                const pd = document.getElementById('dashPeriod');
+                const rp = document.getElementById('catRepPeriod');
+                if (pd && rp && (pd.value === 'month' || pd.value === 'prevMonth' || pd.value === 'all')) {
+                    rp.value = pd.value;
+                    if (cm) cm.classList.add('hidden');
+                }
+                switchView('categoryReport');
+            }
+
+            function setCatReportTab(tab) {
+                state.catRepTab = tab === 'income' ? 'income' : 'expense';
+                document.getElementById('catRepTabExp').classList.toggle('active', state.catRepTab === 'expense');
+                document.getElementById('catRepTabInc').classList.toggle('active', state.catRepTab === 'income');
+                renderCategoryReport();
+            }
+
+            function onCatRepPeriodChange() {
+                const period = document.getElementById('catRepPeriod').value;
+                const cm = document.getElementById('catRepCustomMonth');
+                if (cm) {
+                    cm.classList.toggle('hidden', period !== 'custom');
+                    if (period === 'custom' && !cm.value) cm.value = currentYmStr();
+                }
+                renderCategoryReport();
+            }
+
+            function renderCategoryReport() {
+                const tab = state.catRepTab;
+                const period = document.getElementById('catRepPeriod').value;
+                const customYm = document.getElementById('catRepCustomMonth').value;
+                const effMap = getAllEffectiveAmounts();
+
+                document.getElementById('catRepTotalLabel').textContent = tab === 'expense' ? 'Tổng chi' : 'Tổng thu';
+
+                const list = getTxList().filter(function (t) {
+                    return t.type === tab && !t.excludeReport && inPeriod(t.date, period, customYm);
+                });
+
+                let total = 0;
+                const groups = {};
+                list.forEach(function (t) {
+                    const amt = effMap[t.id] != null ? effMap[t.id] : (Number(t.amount) || 0);
+                    total += amt;
+                    const c = state.categories[t.categoryId];
+                    const parentId = (c && c.parentId && state.categories[c.parentId]) ? c.parentId : (t.categoryId || 'other');
+                    const pCat = state.categories[parentId];
+                    const name = pCat ? pCat.name : 'Khác';
+                    const icon = (pCat && pCat.icon) ? pCat.icon : '🏷️';
+                    if (!groups[parentId]) groups[parentId] = { id: parentId, name: name, icon: icon, amount: 0, txs: [] };
+                    groups[parentId].amount += amt;
+                    groups[parentId].txs.push(t);
+                });
+
+                const totalEl = document.getElementById('catRepTotalVal');
+                totalEl.textContent = fmtMoney(total);
+                totalEl.className = tab === 'expense' ? 'val-exp' : 'val-inc';
+
+                const entries = Object.values(groups).sort(function (a, b) { return b.amount - a.amount; });
+                const donut = document.getElementById('catRepDonut');
+                const listBox = document.getElementById('catRepListBox');
+
+                if (!entries.length || total <= 0) {
+                    donut.innerHTML = '<div class="empty-state">Chưa có giao dịch nào trong kỳ này.</div>';
+                    listBox.innerHTML = '';
+                    return;
+                }
+
+                const r = 46, circ = 2 * Math.PI * r;
+                let offset = 0;
+                const circles = entries.map(function (item, i) {
+                    const pct = item.amount / total;
+                    const dash = pct * circ;
+                    const color = CHART_COLORS[i % CHART_COLORS.length];
+                    const html = '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="18" stroke-dasharray="' + dash + ' ' + (circ - dash) + '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 60 60)"/>';
+                    offset += dash;
+                    return html;
+                }).join('');
+                const legend = entries.map(function (item, i) {
+                    const color = CHART_COLORS[i % CHART_COLORS.length];
+                    const pctStr = ((item.amount / total) * 100).toFixed(2).replace(/\.00$/, '').replace('.', ',') + '%';
+                    return '<div class="legend-row">' +
+                        '<div class="legend-left"><span class="legend-dot" style="background:' + color + '"></span><span>' + escapeHtml(item.name) + '</span></div>' +
+                        '<strong>' + pctStr + '</strong>' +
+                    '</div>';
+                }).join('');
+                donut.innerHTML = '<svg width="120" height="120" viewBox="0 0 120 120">' + circles + '</svg><div class="donut-legend">' + legend + '</div>';
+
+                listBox.innerHTML = entries.map(function (item, i) {
+                    const color = CHART_COLORS[i % CHART_COLORS.length];
+                    const pct = (item.amount / total) * 100;
+                    const pctStr = pct.toFixed(2).replace(/\.00$/, '').replace('.', ',') + '%';
+                    return '<div class="cat-rep-card" onclick="App.openCatRepDetail(\'' + escapeHtml(item.id) + '\')">' +
+                        '<div class="cat-rep-top">' +
+                            '<div class="cat-rep-left">' +
+                                '<div class="tx-icon">' + escapeHtml(item.icon) + '</div>' +
+                                '<div class="cat-rep-name">' + escapeHtml(item.name) + '</div>' +
+                            '</div>' +
+                            '<div class="cat-rep-right">' +
+                                '<span class="cat-rep-pct">(' + pctStr + ')</span>' +
+                                '<strong>' + fmtMoney(item.amount) + '</strong>' +
+                                '<span style="color:var(--text-muted);font-weight:800;">›</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="cat-rep-bar-bg"><div class="cat-rep-bar-fill" style="width:' + Math.min(100, pct).toFixed(2) + '%;background:' + color + ';"></div></div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            function renderSimpleTxRow(tx, effMap) {
+                const isTrf = tx.type === 'transfer';
+                const catInfo = isTrf ? { text: 'Chuyển tiền', icon: '🔁' } : getCatLabel(tx.categoryId);
+                const effAmt = (effMap && effMap[tx.id] != null) ? effMap[tx.id] : (Number(tx.amount) || 0);
+                const sign = tx.type === 'income' ? '+' : (tx.type === 'expense' ? '-' : '');
+                const cls = tx.type === 'income' ? 'val-inc' : (tx.type === 'expense' ? 'val-exp' : 'val-trf');
+                const sub = [tx.note, tx.counterparty ? ((tx.type === 'income' ? 'Từ: ' : 'Cho: ') + tx.counterparty) : '', tx.date + (tx.time ? ' ' + tx.time : '')].filter(Boolean).join(' • ');
+                const actions = isAdmin()
+                    ? '<div class="tx-actions">' +
+                        '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 7px;" title="Sửa" onclick="App.openTxModal(\'' + tx.id + '\')">✎</button>' +
+                        '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 7px;color:var(--red);" title="Xóa" onclick="App.deleteTx(\'' + tx.id + '\')">✕</button>' +
+                      '</div>'
+                    : '';
+                return '<div class="simple-tx-row">' +
+                    '<div class="tx-icon">' + escapeHtml(catInfo.icon) + '</div>' +
+                    '<div class="tx-body">' +
+                        '<div class="tx-title">' + escapeHtml(catInfo.text) + '</div>' +
+                        '<div class="tx-meta">' + escapeHtml(sub) + '</div>' +
+                    '</div>' +
+                    '<div class="tx-right">' +
+                        '<div class="tx-amt ' + cls + '">' + sign + fmtMoney(effAmt) + '</div>' +
+                    '</div>' +
+                    actions +
+                '</div>';
+            }
+
+            function openCatRepDetail(parentId) {
+                state.activeCatRepParentId = parentId;
+                const tab = state.catRepTab;
+                const period = document.getElementById('catRepPeriod').value;
+                const customYm = document.getElementById('catRepCustomMonth').value;
+                const effMap = getAllEffectiveAmounts();
+
+                const pCat = state.categories[parentId];
+                const title = pCat ? ((pCat.icon || '🏷️') + ' ' + pCat.name) : 'Chi tiết hạng mục';
+
+                const txs = getTxList().filter(function (t) {
+                    if (t.type !== tab || t.excludeReport || !inPeriod(t.date, period, customYm)) return false;
+                    const c = state.categories[t.categoryId];
+                    const pid = (c && c.parentId && state.categories[c.parentId]) ? c.parentId : (t.categoryId || 'other');
+                    return pid === parentId;
+                });
+
+                const total = txs.reduce(function (s, t) {
+                    return s + (effMap[t.id] != null ? effMap[t.id] : (Number(t.amount) || 0));
+                }, 0);
+
+                document.getElementById('catRepDetailTitle').textContent = title;
+                const totalEl = document.getElementById('catRepDetailTotal');
+                totalEl.textContent = fmtMoney(total);
+                totalEl.className = tab === 'expense' ? 'val-exp' : 'val-inc';
+
+                document.getElementById('catRepDetailList').innerHTML = txs.length
+                    ? '<div class="tx-group-card" style="margin-bottom:0;">' + txs.map(function (t) { return renderSimpleTxRow(t, effMap); }).join('') + '</div>'
+                    : '<div class="empty-state">Không có giao dịch nào.</div>';
+                openModal('catRepDetailModal');
+            }
+
+            function openRecordHistory() {
+                const cm = document.getElementById('recHistCustomMonth');
+                if (cm && !cm.value) cm.value = currentYmStr();
+                const pd = document.getElementById('dashPeriod');
+                const rp = document.getElementById('recHistPeriod');
+                if (pd && rp && (pd.value === 'month' || pd.value === 'prevMonth' || pd.value === 'all')) {
+                    rp.value = pd.value;
+                    if (cm) cm.classList.add('hidden');
+                }
+                switchView('recordHistory');
+            }
+
+            function onRecHistPeriodChange() {
+                const period = document.getElementById('recHistPeriod').value;
+                const cm = document.getElementById('recHistCustomMonth');
+                if (cm) {
+                    cm.classList.toggle('hidden', period !== 'custom');
+                    if (period === 'custom' && !cm.value) cm.value = currentYmStr();
+                }
+                renderRecordHistory();
+            }
+
+            function formatDayLabel(dateStr) {
+                if (!dateStr || dateStr.length < 10) return dateStr || 'Khác';
+                const parts = dateStr.split('-');
+                const display = parts[2] + '/' + parts[1] + '/' + parts[0];
+                const todayS = todayStr();
+                if (dateStr === todayS) return display + ' • Hôm nay';
+                const y = new Date();
+                y.setDate(y.getDate() - 1);
+                const yestS = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+                if (dateStr === yestS) return display + ' • Hôm qua';
+                return display;
+            }
+
+            function renderRecordHistory() {
+                const period = document.getElementById('recHistPeriod').value;
+                const customYm = document.getElementById('recHistCustomMonth').value;
+                const q = (document.getElementById('recHistSearch').value || '').trim().toLowerCase();
+                const effMap = getAllEffectiveAmounts();
+
+                const list = getTxList().filter(function (t) {
+                    if (t.type === 'transfer') return false;
+                    if (!inPeriod(t.date, period, customYm)) return false;
+                    if (!q) return true;
+                    return ((t.note || '') + ' ' + (t.counterparty || '') + ' ' + getCatLabel(t.categoryId).text).toLowerCase().includes(q);
+                });
+
+                let totalInc = 0, totalExp = 0;
+                const groups = {};
+                list.forEach(function (t) {
+                    const a = effMap[t.id] != null ? effMap[t.id] : (Number(t.amount) || 0);
+                    if (!t.excludeReport) {
+                        if (t.type === 'income') totalInc += a;
+                        else if (t.type === 'expense') totalExp += a;
+                    }
+                    const d = t.date || 'Khác';
+                    if (!groups[d]) groups[d] = [];
+                    groups[d].push(t);
+                });
+
+                document.getElementById('recHistInc').textContent = fmtMoney(totalInc);
+                document.getElementById('recHistExp').textContent = fmtMoney(totalExp);
+
+                const dates = Object.keys(groups).sort(function (a, b) { return b.localeCompare(a); });
+                document.getElementById('recHistListBox').innerHTML = dates.length ? dates.map(function (d) {
+                    let di = 0, de = 0;
+                    groups[d].forEach(function (t) {
+                        const a = effMap[t.id] != null ? effMap[t.id] : (Number(t.amount) || 0);
+                        if (t.type === 'income' && !t.excludeReport) di += a;
+                        if (t.type === 'expense' && !t.excludeReport) de += a;
+                    });
+                    const sumParts = [];
+                    if (di > 0) sumParts.push('<span class="val-inc">+' + fmtMoney(di) + '</span>');
+                    if (de > 0) sumParts.push('<span class="val-exp">-' + fmtMoney(de) + '</span>');
+                    return '<div class="tx-group-card">' +
+                        '<div class="tx-group-head">' +
+                            '<span class="tx-date-title">' + escapeHtml(formatDayLabel(d)) + '</span>' +
+                            '<span class="tx-date-sub">' + sumParts.join(' / ') + '</span>' +
+                        '</div>' +
+                        groups[d].map(function (t) { return renderSimpleTxRow(t, effMap); }).join('') +
+                    '</div>';
+                }).join('') : '<div class="empty-state">Không có giao dịch nào trong khoảng thời gian này.</div>';
             }
 
             function renderMoreUsdRate() {
@@ -3878,29 +4490,34 @@
                         }
                     } else {
                         indicator.style.height = '0px';
-                        indicator.classList.remove('visible', 'ready');
+                        indicator.classList.remove('visible', 'ready', 'refreshing');
                     }
-                    currentPull = 0;
                 }, { passive: true });
             }
 
-            function init() {
-                try {
-                    const loginPassEl = document.getElementById('loginPass');
-                    const loginUserEl = document.getElementById('loginUser');
-                    if (loginPassEl) loginPassEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-                    if (loginUserEl) loginUserEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-                    initPullToRefresh();
-                    const sess = loadSession();
-                    if (sess && sess.username) {
-                        state.user = sess;
-                        enterApp();
-                        syncData(false);
-                    }
-                } catch (e) {}
+            function openBalanceModeModal() {
+                const availEl = document.getElementById('balModeAvailable');
+                const nwEl = document.getElementById('balModeNetWorth');
+                const debtEl = document.getElementById('balModeIncludeDebt');
+                if (availEl) availEl.checked = state.balanceMode !== 'netWorth';
+                if (nwEl) nwEl.checked = state.balanceMode === 'netWorth';
+                if (debtEl) debtEl.checked = !!state.netWorthIncludeDebt;
+                openModal('balModeModal');
             }
 
-            window.addEventListener('DOMContentLoaded', init);
+            function saveBalanceMode() {
+                const nwEl = document.getElementById('balModeNetWorth');
+                const debtEl = document.getElementById('balModeIncludeDebt');
+                state.balanceMode = (nwEl && nwEl.checked) ? 'netWorth' : 'available';
+                state.netWorthIncludeDebt = !!(debtEl && debtEl.checked);
+                try {
+                    localStorage.setItem(BAL_MODE_KEY, state.balanceMode);
+                    localStorage.setItem(BAL_INC_DEBT_KEY, state.netWorthIncludeDebt ? '1' : '0');
+                } catch (e) {}
+                closeModal('balModeModal');
+                renderDashboard();
+                showToast('Đã cập nhật hiển thị tổng quan!');
+            }
 
             return {
                 state: state,
@@ -3938,6 +4555,14 @@
                 changeReportMonth: changeReportMonth,
                 toggleRepFullHistory: toggleRepFullHistory,
                 openReportDayModal: openReportDayModal,
+                openCategoryReport: openCategoryReport,
+                setCatReportTab: setCatReportTab,
+                onCatRepPeriodChange: onCatRepPeriodChange,
+                renderCategoryReport: renderCategoryReport,
+                openCatRepDetail: openCatRepDetail,
+                openRecordHistory: openRecordHistory,
+                onRecHistPeriodChange: onRecHistPeriodChange,
+                renderRecordHistory: renderRecordHistory,
                 openAccountModal: openAccountModal,
                 saveAccount: saveAccount,
                 deleteAccount: deleteAccount,
@@ -3956,6 +4581,8 @@
                 openUserModal: openUserModal,
                 saveUser: saveUser,
                 deleteUser: deleteUser,
+                openBalanceModeModal: openBalanceModeModal,
+                saveBalanceMode: saveBalanceMode,
                 toggleHideBalance: function () { state.hideBalance = !state.hideBalance; renderDashboard(); },
                 setAccFilter: function (f, btn) {
                     state.accFilter = f;
@@ -3969,9 +4596,23 @@
                     document.getElementById('catTabInc').classList.toggle('active', t === 'income');
                     renderCategories();
                 },
-                toggleCat: function (id) { state.expandedCats[id] = !state.expandedCats[id]; renderCategories(); }
+                toggleCat: function (id) { state.expandedCats[id] = !state.expandedCats[id]; renderCategories(); },
+                init: function () {
+                    initPullToRefresh();
+                    const saved = loadSession();
+                    if (saved && saved.username) {
+                        state.user = saved;
+                        loadLocalCache();
+                        enterApp();
+                        syncData(false);
+                    }
+                }
             };
         })();
+
+        window.addEventListener('DOMContentLoaded', function () {
+            App.init();
+        });
     </script>
 </body>
 </html>
