@@ -1856,7 +1856,24 @@
                     ]);
                     state.accounts = accs || {};
                     const sys = getSystemCategories();
-                    state.categories = Object.assign({}, sys, cats || {});
+                    const mergedCats = Object.assign({}, sys, cats || {});
+                    // Lọc bỏ các hạng mục hệ thống cũ bị trùng tên/loại (chỉ giữ ID chuẩn)
+                    const dedupedCats = {};
+                    const seenSysKeys = new Set();
+                    Object.keys(sys).forEach(function (k) {
+                        const sc = sys[k];
+                        dedupedCats[k] = mergedCats[k] || sc;
+                        seenSysKeys.add(sc.type + '|' + (sc.name || '').trim().toLowerCase());
+                    });
+                    Object.keys(mergedCats).forEach(function (k) {
+                        if (SYSTEM_CATEGORY_IDS.has(k)) return;
+                        const c = mergedCats[k];
+                        if (!c) return;
+                        const sig = (c.type || '') + '|' + (c.name || '').trim().toLowerCase();
+                        if (c.system && seenSysKeys.has(sig)) return;
+                        dedupedCats[k] = c;
+                    });
+                    state.categories = dedupedCats;
                     state.transactions = txs || {};
                     state.savings = savs || {};
                     if (isAdmin()) state.users = (await fbFetch('/users.json')) || {};
@@ -2684,6 +2701,13 @@
                 const cats = Object.keys(state.categories).map(function (id) { return Object.assign({ id: id }, state.categories[id]); })
                     .filter(function (c) { return c.type === state.catTab; });
                 const parents = cats.filter(function (c) { return !c.parentId; })
+                    .filter(function (c, idx, arr) {
+                        if (!(c.system || SYSTEM_CATEGORY_IDS.has(c.id))) return true;
+                        const nameKey = (c.name || '').trim().toLowerCase();
+                        return arr.findIndex(function (x) {
+                            return (x.system || SYSTEM_CATEGORY_IDS.has(x.id)) && (x.name || '').trim().toLowerCase() === nameKey;
+                        }) === idx;
+                    })
                     .sort(function (a, b) {
                         const aSys = (a.system || SYSTEM_CATEGORY_IDS.has(a.id)) ? 1 : 0;
                         const bSys = (b.system || SYSTEM_CATEGORY_IDS.has(b.id)) ? 1 : 0;
