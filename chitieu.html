@@ -2542,8 +2542,10 @@
                     if ((t.type === 'income' && t.accountId === accId) || (t.type === 'transfer' && t.toAccountId === accId)) inc += a;
                     else if ((t.type === 'expense' && t.accountId === accId) || (t.type === 'transfer' && t.fromAccountId === accId)) exp += a;
                 });
-                document.getElementById('accDetailInc').textContent = isUsd ? fmtUsd(inc) : fmtMoney(inc);
-                document.getElementById('accDetailExp').textContent = isUsd ? fmtUsd(exp) : fmtMoney(exp);
+                const incEl = document.getElementById('accDetailInc');
+                const expEl = document.getElementById('accDetailExp');
+                if (incEl) incEl.textContent = isUsd ? fmtUsd(inc) : fmtMoney(inc);
+                if (expEl) expEl.textContent = isUsd ? fmtUsd(exp) : fmtMoney(exp);
 
                 const groups = {};
                 filtered.forEach(function (t) {
