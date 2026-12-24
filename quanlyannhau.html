@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sổ Nhậu - Quản Lý Ăn Nhậu Cá Nhân</title>
+  <style>
+    :root {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263449;
+      --bg-input: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --sky: #38bdf8;
+      --sky-dim: rgba(56, 189, 248, 0.14);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-body);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-body);
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .status-badge.guest {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .status-badge.admin {
+      background: var(--green-dim);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b1220;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-amber-outline {
+      background: var(--amber-dim);
+      color: var(--amber-light);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--red-dim);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger-solid {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-sky {
+      background: var(--sky-dim);
+      color: var(--sky);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-green {
+      background: var(--green-dim);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Main Content */
+    .app-main {
+      flex: 1;
+      padding: 16px 16px 104px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Month Selector */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 14px;
+    }
+
+    .month-bar button {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .month-bar span {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--amber-light);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Hero Budget Card */
+    .hero-card {
+      background: linear-gradient(145deg, #1e293b 0%, #172033 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .hero-amount {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--amber-light);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.35s ease, background 0.3s ease;
+    }
+
+    .progress-fill.warn {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .progress-fill.danger {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .progress-meta strong {
+      color: var(--text);
+    }
+
+    /* Quick Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-box .stat-icon {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .stat-box .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .stat-box .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Weekday Bar Chart */
+    .weekday-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 120px;
+      padding-top: 12px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 6px;
+    }
+
+    .bar-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .bar-count.has-val {
+      color: var(--amber-light);
+    }
+
+    .bar-rect {
+      width: 100%;
+      max-width: 28px;
+      min-height: 6px;
+      border-radius: 6px 6px 2px 2px;
+      background: #273549;
+      transition: height 0.3s ease;
+    }
+
+    .bar-rect.active {
+      background: rgba(245, 158, 11, 0.55);
+    }
+
+    .bar-rect.peak {
+      background: linear-gradient(180deg, #fbbf24, #ea580c);
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .bar-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Ranking List */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rank-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--amber-dim);
+      color: var(--amber-light);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rank-info {
+      min-width: 0;
+    }
+
+    .rank-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .rank-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber-light);
+      white-space: nowrap;
+    }
+
+    /* Search Input */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-wrap input {
+      padding-left: 38px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* History Party Cards */
+    .party-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .party-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .party-card:hover {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: var(--bg-card-hover);
+    }
+
+    .party-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .party-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber-light);
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .party-place {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .party-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--amber-light);
+      white-space: nowrap;
+    }
+
+    .party-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .party-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--amber);
+    }
+
+    input:disabled, select:disabled, textarea:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group input {
+      flex: 1;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 44px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+    }
+
+    /* Collapsible Extra Section */
+    .collapsible-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius-sm);
+      color: var(--amber-light);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 14px;
+      cursor: pointer;
+      margin: 10px 0 12px;
+    }
+
+    .extra-fields {
+      padding-top: 4px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    /* Sub-tabs & Quick-pick Chips */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      margin-bottom: 14px;
+    }
+
+    .sub-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--amber-dim);
+      color: var(--amber-light);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .chip-btn:hover,
+    .chip-btn:active {
+      border-color: var(--amber);
+      color: var(--amber-light);
+      background: var(--amber-dim);
+    }
+
+    .dir-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dir-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dir-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .dir-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .dir-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .dir-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn.del {
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.35);
+      background: var(--red-dim);
+    }
+
+    .app-main.guest-mode {
+      padding-bottom: 28px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--amber-light);
+      background: var(--amber-dim);
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      right: max(18px, calc(50% - 222px));
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0b1220;
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+      z-index: 35;
+      transition: transform 0.15s ease;
+    }
+
+    .fab:active {
+      transform: scale(0.92);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      animation: fadeBackdrop 0.18s ease;
+    }
+
+    .modal-backdrop.center {
+      align-items: center;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.2s ease;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .detail-key {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .detail-val {
+      color: var(--text);
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #0b1220;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Loading Spinner */
+    .loading-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--amber-light), transparent);
+      background-size: 50% 100%;
+      animation: loadingMove 1s infinite linear;
+      z-index: 90;
+    }
+
+    @keyframes loadingMove {
+      from { background-position: -50% 0; }
+      to { background-position: 150% 0; }
+    }
+
+    .stack-gap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .helper-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-bar" class="loading-bar hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">🍺</div>
+        <div class="brand-text">
+          <h1>Sổ Nhậu</h1>
+          <p>Quản lý ăn nhậu cá nhân</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="status-badge" class="status-badge guest">Chỉ xem</span>
+        <button id="btn-auth" class="btn btn-sm btn-amber-outline" onclick="handleAuthClick()">Đăng nhập</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="app-main">
+      <!-- TAB 1: TỔNG QUAN -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="month-bar">
+          <button type="button" onclick="changeMonth(-1)" aria-label="Tháng trước">‹</button>
+          <span id="month-label">Tháng --/----</span>
+          <button type="button" onclick="changeMonth(1)" aria-label="Tháng sau">›</button>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-label">Tổng chi tháng này</div>
+          <div id="stat-total-spend" class="hero-amount">0 ₫</div>
+          <div class="progress-track">
+            <div id="budget-progress" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="budget-status-text">0% hạn mức</span>
+            <span>Hạn mức: <strong id="budget-limit-display">2.000.000 ₫</strong></span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-icon">🍻</div>
+            <div id="stat-party-count" class="stat-val">0</div>
+            <div class="stat-lbl">Số bữa tháng này</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-icon">🥤</div>
+            <div id="stat-drink-total" class="stat-val">0</div>
+            <div class="stat-lbl">Tổng đồ uống (lon/ly)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Tần suất theo thứ</div>
+            <div class="card-sub">Tháng này</div>
+          </div>
+          <div id="weekday-chart" class="weekday-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📍 Top quán ruột</div>
+            <div class="card-sub">Số lần &amp; Tổng chi</div>
+          </div>
+          <div id="top-places-list" class="rank-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🤝 Top chiến hữu</div>
+            <div class="card-sub">Gặp nhiều nhất</div>
+          </div>
+          <div id="top-friends-list" class="rank-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LỊCH SỬ -->
+      <section id="tab-history" class="tab-panel">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="search-input" type="text" placeholder="Tìm theo quán, dịp, chiến hữu..." oninput="renderHistory()" />
+        </div>
+        <div id="history-list" class="party-list"></div>
+      </section>
+
+      <!-- TAB 3: DANH BẠ (CHỈ ADMIN) -->
+      <section id="tab-directory" class="tab-panel">
+        <div class="sub-tabs">
+          <button id="subtab-friends-btn" type="button" class="sub-tab-btn active" onclick="switchDirTab('friends')">🤝 Chiến hữu</button>
+          <button id="subtab-places-btn" type="button" class="sub-tab-btn" onclick="switchDirTab('places')">📍 Quán nhậu</button>
+        </div>
+
+        <div id="dir-friends-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span id="friends-count-lbl" class="card-sub">0 chiến hữu</span>
+            <button type="button" class="btn btn-sm btn-amber" onclick="openFriendModal()">+ Thêm chiến hữu</button>
+          </div>
+          <div id="friends-dir-list" class="stack-gap"></div>
+        </div>
+
+        <div id="dir-places-panel" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span id="places-count-lbl" class="card-sub">0 quán</span>
+            <button type="button" class="btn btn-sm btn-amber" onclick="openPlaceModal()">+ Thêm quán</button>
+          </div>
+          <div id="places-dir-list" class="stack-gap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CÀI ĐẶT -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎯 Hạn mức ngân sách tháng</div>
+            <span id="budget-lock-label" class="card-sub">🔒 Chỉ Admin</span>
+          </div>
+          <div class="input-group">
+            <input id="setting-budget" type="text" inputmode="numeric" placeholder="2,000,000" oninput="formatCurrencyInput(this)" />
+            <button id="btn-save-budget" class="btn btn-amber" onclick="saveBudgetSetting()">Lưu</button>
+          </div>
+          <p class="helper-text" style="text-align:left;">Cảnh báo vàng khi đạt 75% và đỏ khi vượt hạn mức tháng.</p>
+        </div>
+
+        <div id="admin-password-card" class="card hidden">
+          <div class="card-header">
+            <div class="card-title">🔑 Đổi mật khẩu Admin</div>
+            <span class="card-sub">Lưu Firebase</span>
+          </div>
+          <div class="form-group">
+            <label for="new-admin-pass">Mật khẩu mới (tối thiểu 4 ký tự)</label>
+            <input id="new-admin-pass" type="password" placeholder="Nhập mật khẩu mới..." />
+          </div>
+          <div class="form-group">
+            <label for="confirm-admin-pass">Nhập lại mật khẩu mới</label>
+            <input id="confirm-admin-pass" type="password" placeholder="Xác nhận mật khẩu..." />
+          </div>
+          <button class="btn btn-green btn-block" onclick="changeAdminPassword()">Cập nhật mật khẩu</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💾 Dữ liệu &amp; Sao lưu</div>
+            <span id="db-count-badge" class="card-sub">0 bữa</span>
+          </div>
+          <div class="stack-gap">
+            <button class="btn btn-sky btn-block" onclick="exportDataJSON()">📥 Xuất dữ liệu sao lưu (JSON)</button>
+            <button id="btn-seed-sample" class="btn btn-amber-outline btn-block hidden" onclick="seedSampleData()">✨ Tạo dữ liệu mẫu (khi trống)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING ACTION BUTTON -->
+    <button id="fab-add" class="fab hidden" onclick="openFormModal()" title="Thêm bữa nhậu" aria-label="Thêm bữa nhậu">+</button>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav id="bottom-nav" class="bottom-nav hidden">
+      <button id="nav-overview" class="nav-btn active" onclick="switchTab('overview')">
+        <span class="nav-icon">📊</span>
+        <span>Tổng quan</span>
+      </button>
+      <button id="nav-history" class="nav-btn" onclick="switchTab('history')">
+        <span class="nav-icon">📜</span>
+        <span>Lịch sử</span>
+      </button>
+      <button id="nav-directory" class="nav-btn" onclick="switchTab('directory')">
+        <span class="nav-icon">📒</span>
+        <span>Danh bạ</span>
+      </button>
+      <button id="nav-settings" class="nav-btn" onclick="switchTab('settings')">
+        <span class="nav-icon">⚙️</span>
+        <span>Cài đặt</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: THÊM / SỬA BỮA NHẬU -->
+  <div id="form-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="form-modal-title">Thêm bữa nhậu mới</h3>
+        <button class="modal-close" type="button" onclick="closeFormModal()">✕</button>
+      </div>
+      <form id="party-form" class="modal-body" onsubmit="handleFormSubmit(event)">
+        <input type="hidden" id="edit-id" />
+
+        <div class="form-group">
+          <label for="f-datetime">Thời gian *</label>
+          <input id="f-datetime" type="datetime-local" required />
+        </div>
+
+        <div class="form-group">
+          <label for="f-occasion">Tiệc gì / Dịp gì *</label>
+          <select id="f-occasion" required>
+            <option value="Gặp bạn cũ">Gặp bạn cũ</option>
+            <option value="Liên hoan team">Liên hoan team</option>
+            <option value="Xả stress">Xả stress</option>
+            <option value="Sinh nhật">Sinh nhật</option>
+            <option value="Tất niên">Tất niên</option>
+            <option value="Đám cưới">Đám cưới</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="f-companions">Với ai * (ngăn cách bằng dấu phẩy)</label>
+          <input id="f-companions" type="text" required list="friends-datalist" placeholder="VD: Anh Hùng, Minh, Nhóm công ty" />
+          <datalist id="friends-datalist"></datalist>
+          <div id="friend-chips" class="chip-wrap"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="f-place">Địa điểm / Tên quán *</label>
+          <select id="f-place" required onchange="toggleCasualPlaceField()">
+            <option value="__casual__">Quán vãng lai</option>
+          </select>
+        </div>
+
+        <div id="casual-place-wrap" class="form-group hidden">
+          <label for="f-casual-note">Ghi chú quán vãng lai</label>
+          <input id="f-casual-note" type="text" placeholder="Nhập tên quán hoặc ghi chú..." />
+        </div>
+
+        <div class="form-group">
+          <label for="f-place">Địa điểm / Tên quán *</label>
+          <input id="f-place" type="text" required list="places-datalist" placeholder="VD: Lẩu Thái 123, Quán Bia Hơi" />
+          <datalist id="places-datalist"></datalist>
+          <div id="place-chips" class="chip-wrap"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="f-amount">Số tiền thực chi (VNĐ) *</label>
+          <input id="f-amount" type="text" inputmode="numeric" required placeholder="VD: 350,000" oninput="formatCurrencyInput(this)" />
+        </div>
+
+        <button type="button" class="collapsible-btn" onclick="toggleExtraFields()">
+          <span>Mở rộng / Chi tiết thêm</span>
+          <span id="extra-arrow">▼</span>
+        </button>
+
+        <div id="extra-fields" class="extra-fields hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-payment">Hình thức thanh toán</label>
+              <select id="f-payment">
+                <option value="Chia đều (Campuchia)">Chia đều (Campuchia)</option>
+                <option value="Tự trả">Tự trả</option>
+                <option value="Được bao (0đ)">Được bao (0đ)</option>
+                <option value="Góp theo phần">Góp theo phần</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f-debt">Trạng thái công nợ</label>
+              <select id="f-debt">
+                <option value="Đã thanh toán">Đã thanh toán</option>
+                <option value="Chưa thanh toán">Chưa thanh toán</option>
+                <option value="Đang chờ trả lại">Đang chờ trả lại</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="f-total-bill">Tổng bill cả bàn (VNĐ - tùy chọn)</label>
+            <input id="f-total-bill" type="text" inputmode="numeric" placeholder="VD: 1,500,000" oninput="formatCurrencyInput(this)" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-drink-type">Loại đồ uống</label>
+              <select id="f-drink-type">
+                <option value="Bia lon/chai">Bia lon/chai</option>
+                <option value="Bia hơi">Bia hơi</option>
+                <option value="Rượu">Rượu</option>
+                <option value="Cocktail">Cocktail</option>
+                <option value="Nước ngọt">Nước ngọt</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f-drink-qty">Số lượng (lon/ly)</label>
+              <input id="f-drink-qty" type="number" min="0" placeholder="VD: 5" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-drunk">Mức độ say (1-5)</label>
+              <select id="f-drunk">
+                <option value="1">1 - Tỉnh táo</option>
+                <option value="2">2 - Hơi ngà ngà</option>
+                <option value="3">3 - Vui vẻ</option>
+                <option value="4">4 - Khá say</option>
+                <option value="5">5 - Không nhớ đường về</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f-hangover">Sáng hôm sau</label>
+              <select id="f-hangover">
+                <option value="Bình thường">Bình thường</option>
+                <option value="Nhức đầu nhẹ">Nhức đầu nhẹ</option>
+                <option value="Mệt rã rời">Mệt rã rời</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-transport">Phương tiện về</label>
+              <select id="f-transport">
+                <option value="Grab/Taxi">Grab/Taxi</option>
+                <option value="Tự lái">Tự lái</option>
+                <option value="Bạn chở về">Bạn chở về</option>
+                <option value="Người nhà đón">Người nhà đón</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f-rating">Đánh giá quán</label>
+              <select id="f-rating">
+                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                <option value="4" selected>⭐⭐⭐⭐ (4)</option>
+                <option value="3">⭐⭐⭐ (3)</option>
+                <option value="2">⭐⭐ (2)</option>
+                <option value="1">⭐ (1)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="f-note">Ghi chú</label>
+            <textarea id="f-note" placeholder="Món ngon, phục vụ, lưu ý lần sau..."></textarea>
+          </div>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" style="flex:1" onclick="closeFormModal()">Hủy</button>
+        <button type="submit" form="party-form" class="btn btn-amber" style="flex:1">Lưu bữa nhậu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: THÊM / SỬA CHIẾN HỮU -->
+  <div id="friend-modal" class="modal-backdrop center hidden">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="friend-modal-title" style="font-size:16px; font-weight:800;">Thêm chiến hữu</h3>
+        <button class="modal-close" type="button" onclick="closeFriendModal()">✕</button>
+      </div>
+      <form onsubmit="handleFriendSubmit(event)">
+        <input type="hidden" id="friend-edit-id" />
+        <div class="form-group">
+          <label for="fr-name">Tên chiến hữu / Nhóm *</label>
+          <input id="fr-name" type="text" required placeholder="VD: Minh, Nhóm công ty" />
+        </div>
+        <div class="form-group">
+          <label for="fr-note">Ghi chú (tùy chọn)</label>
+          <input id="fr-note" type="text" placeholder="VD: Bạn cấp 3, đô cao..." />
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button type="button" class="btn btn-ghost" style="flex:1" onclick="closeFriendModal()">Hủy</button>
+          <button type="submit" class="btn btn-amber" style="flex:1">Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: THÊM / SỬA QUÁN -->
+  <div id="place-modal" class="modal-backdrop center hidden">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="place-modal-title" style="font-size:16px; font-weight:800;">Thêm quán nhậu</h3>
+        <button class="modal-close" type="button" onclick="closePlaceModal()">✕</button>
+      </div>
+      <form onsubmit="handlePlaceSubmit(event)">
+        <input type="hidden" id="place-edit-id" />
+        <div class="form-group">
+          <label for="pl-name">Tên quán *</label>
+          <input id="pl-name" type="text" required placeholder="VD: Lẩu Thái 123" />
+        </div>
+        <div class="form-group">
+          <label for="pl-category">Phân loại</label>
+          <select id="pl-category">
+            <option value="Quán lẩu">Quán lẩu</option>
+            <option value="Quán nướng">Quán nướng</option>
+            <option value="Quán bia">Quán bia</option>
+            <option value="Hải sản">Hải sản</option>
+            <option value="Tại nhà">Tại nhà</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pl-address">Địa chỉ / Ghi chú</label>
+          <input id="pl-address" type="text" placeholder="VD: 123 Lê Lợi, Q.1" />
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button type="button" class="btn btn-ghost" style="flex:1" onclick="closePlaceModal()">Hủy</button>
+          <button type="submit" class="btn btn-amber" style="flex:1">Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ĐĂNG NHẬP -->
+  <div id="login-modal" class="modal-backdrop center hidden">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:16px; font-weight:800;">🔐 Đăng nhập Admin</h3>
+        <button class="modal-close" type="button" onclick="closeLoginModal()">✕</button>
+      </div>
+      <form onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label for="login-username">Tài khoản</label>
+          <input id="login-username" type="text" value="admin" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Mật khẩu</label>
+          <div class="password-wrap">
+            <input id="login-password" type="password" required placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+            <button type="button" class="password-toggle" onclick="togglePasswordVisibility()" title="Hiện/ẩn mật khẩu">👁️</button>
+          </div>
+        </div>
+        <p id="login-error" class="error-msg hidden"></p>
+        <button type="submit" class="btn btn-amber btn-block">Xác nhận đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHI TIẾT BỮA NHẬU -->
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="detail-title">Chi tiết bữa nhậu</h3>
+        <button class="modal-close" type="button" onclick="closeDetailModal()">✕</button>
+      </div>
+      <div id="detail-body" class="modal-body"></div>
+      <div id="detail-footer" class="modal-footer hidden">
+        <button id="btn-detail-delete" type="button" class="btn btn-danger" style="flex:1">🗑️ Xóa</button>
+        <button id="btn-detail-edit" type="button" class="btn btn-amber" style="flex:1">✏️ Sửa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: XÁC NHẬN -->
+  <div id="confirm-modal" class="modal-backdrop center hidden">
+    <div class="modal-dialog" style="text-align:center;">
+      <div style="font-size:32px; margin-bottom:8px;">⚠️</div>
+      <h3 id="confirm-title" style="font-size:16px; font-weight:800; margin-bottom:6px;">Xác nhận?</h3>
+      <p id="confirm-message" style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-ghost" style="flex:1" onclick="closeConfirmModal()">Hủy</button>
+        <button id="btn-confirm-yes" type="button" class="btn btn-danger-solid" style="flex:1">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = 'https://quan-ly-an-nhau-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+    const DRUNK_LABELS = {
+      1: '1 - Tỉnh táo',
+      2: '2 - Hơi ngà ngà',
+      3: '3 - Vui vẻ',
+      4: '4 - Khá say',
+      5: '5 - Không nhớ đường về'
+    };
+
+    let parties = [];
+    let friends = [];
+    let places = [];
+    let settings = { monthlyBudget: 2000000 };
+    let authConfig = { username: 'admin', password: '123456' };
+    let isLoggedIn = localStorage.getItem('so_nhau_logged_in') === 'true';
+    let currentMonth = new Date();
+    let toastTimer = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const btnAuth = document.getElementById('btn-auth');
+      if (btnAuth) {
+        btnAuth.onclick = null;
+        btnAuth.addEventListener('click', handleAuthClick);
+      }
+      updateAuthUI();
+      loadAllData();
+    });
+
+    // ==================== HELPERS ====================
+    function showLoading(show) {
+      document.getElementById('loading-bar').classList.toggle('hidden', !show);
+    }
+
+    function showToast(msg, icon = '✅') {
+      const el = document.getElementById('toast');
+      el.textContent = `${icon} ${msg}`;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatVND(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function formatCurrencyInput(input) {
+      const raw = input.value.replace(/[^\d]/g, '');
+      input.value = raw ? Number(raw).toLocaleString('en-US') : '';
+    }
+
+    function parseCurrency(str) {
+      const raw = String(str || '').replace(/[^\d]/g, '');
+      return raw ? parseInt(raw, 10) : 0;
+    }
+
+    function getLocalDatetimeString(dateObj = new Date()) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+    }
+
+    function formatDateDisplay(datetimeStr) {
+      if (!datetimeStr) return '';
+      const d = new Date(datetimeStr);
+      if (isNaN(d)) return datetimeStr;
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // ==================== AUTH ====================
+    function updateAuthUI() {
+      const badge = document.getElementById('status-badge');
+      const btnAuth = document.getElementById('btn-auth');
+      const fab = document.getElementById('fab-add');
+      const bottomNav = document.getElementById('bottom-nav');
+      const appMain = document.querySelector('.app-main');
+      const budgetInput = document.getElementById('setting-budget');
+      const btnSaveBudget = document.getElementById('btn-save-budget');
+      const budgetLock = document.getElementById('budget-lock-label');
+      const passCard = document.getElementById('admin-password-card');
+      const btnSeed = document.getElementById('btn-seed-sample');
+
+      if (isLoggedIn) {
+        badge.textContent = 'Admin';
+        badge.className = 'status-badge admin';
+        btnAuth.textContent = 'Đăng xuất';
+        btnAuth.className = 'btn btn-sm btn-ghost';
+        fab.classList.remove('hidden');
+        bottomNav.classList.remove('hidden');
+        appMain.classList.remove('guest-mode');
+        budgetInput.disabled = false;
+        btnSaveBudget.disabled = false;
+        budgetLock.textContent = 'Đã mở khóa';
+        passCard.classList.remove('hidden');
+        btnSeed.classList.remove('hidden');
+      } else {
+        badge.textContent = 'Chỉ xem';
+        badge.className = 'status-badge guest';
+        btnAuth.textContent = 'Đăng nhập';
+        btnAuth.className = 'btn btn-sm btn-amber-outline';
+        fab.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+        appMain.classList.add('guest-mode');
+        budgetInput.disabled = true;
+        btnSaveBudget.disabled = true;
+        budgetLock.textContent = '🔒 Chỉ Admin';
+        passCard.classList.add('hidden');
+        btnSeed.classList.add('hidden');
+        switchTab('overview', true);
+      }
+    }
+
+    function requireAuth() {
+      if (!isLoggedIn) {
+        showToast('Vui lòng đăng nhập để thao tác', '🔒');
+        openLoginModal();
+        return false;
+      }
+      return true;
+    }
+
+    function handleAuthClick() {
+      if (isLoggedIn) {
+        openConfirmModal(
+          'Đăng xuất khỏi Admin?',
+          'Ứng dụng sẽ chuyển về chế độ Chỉ xem.',
+          'Đăng xuất',
+          () => {
+            isLoggedIn = false;
+            localStorage.removeItem('so_nhau_logged_in');
+            updateAuthUI();
+            showToast('Đã đăng xuất', '👋');
+          }
+        );
+      } else {
+        openLoginModal();
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-modal').classList.remove('hidden');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('login-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-username').value.trim();
+      const pass = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+
+      try {
+        const res = await fetch(`${DB_URL}/auth.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.password) {
+            authConfig = {
+              username: data.username || 'admin',
+              password: String(data.password)
+            };
+          }
+        }
+      } catch (_) {}
+
+      if (user === authConfig.username && pass === authConfig.password) {
+        isLoggedIn = true;
+        localStorage.setItem('so_nhau_logged_in', 'true');
+        closeLoginModal();
+        updateAuthUI();
+        showToast('Đăng nhập thành công!');
+      } else {
+        errEl.textContent = 'Sai tài khoản hoặc mật khẩu!';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function changeAdminPassword() {
+      if (!requireAuth()) return;
+      const p1 = document.getElementById('new-admin-pass').value;
+      const p2 = document.getElementById('confirm-admin-pass').value;
+
+      if (p1.length < 4) {
+        showToast('Mật khẩu tối thiểu 4 ký tự', '⚠️');
+        return;
+      }
+      if (p1 !== p2) {
+        showToast('Mật khẩu nhập lại không khớp', '⚠️');
+        return;
+      }
+
+      showLoading(true);
+      try {
+        const res = await fetch(`${DB_URL}/auth.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: authConfig.username, password: p1 })
+        });
+        if (!res.ok) throw new Error('Lỗi mạng');
+        authConfig.password = p1;
+        document.getElementById('new-admin-pass').value = '';
+        document.getElementById('confirm-admin-pass').value = '';
+        showToast('Đã đổi mật khẩu Admin!');
+      } catch (_) {
+        showToast('Không thể cập nhật mật khẩu', '❌');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // ==================== FIREBASE REST ====================
+    async function loadAllData() {
+      showLoading(true);
+      try {
+        const [pRes, sRes, aRes, fRes, plRes] = await Promise.all([
+          fetch(`${DB_URL}/parties.json`),
+          fetch(`${DB_URL}/settings.json`),
+          fetch(`${DB_URL}/auth.json`),
+          fetch(`${DB_URL}/friends.json`),
+          fetch(`${DB_URL}/places.json`)
+        ]);
+
+        const pData = pRes.ok ? await pRes.json() : null;
+        const sData = sRes.ok ? await sRes.json() : null;
+        const aData = aRes.ok ? await aRes.json() : null;
+        const fData = fRes.ok ? await fRes.json() : null;
+        const plData = plRes.ok ? await plRes.json() : null;
+
+        if (aData && aData.password) {
+          authConfig = {
+            username: aData.username || 'admin',
+            password: String(aData.password)
+          };
+        }
+
+        if (sData && sData.monthlyBudget) {
+          settings.monthlyBudget = Number(sData.monthlyBudget);
+        }
+        document.getElementById('setting-budget').value = settings.monthlyBudget.toLocaleString('en-US');
+
+        if (pData && typeof pData === 'object') {
+          parties = Object.keys(pData).map(id => ({ id, ...pData[id] }));
+        } else {
+          parties = [];
+        }
+
+        if (fData && typeof fData === 'object') {
+          friends = Object.keys(fData).map(id => ({ id, ...fData[id] }));
+        } else {
+          friends = [];
+        }
+
+        if (plData && typeof plData === 'object') {
+          places = Object.keys(plData).map(id => ({ id, ...plData[id] }));
+        } else {
+          places = [];
+        }
+
+        renderAll();
+      } catch (_) {
+        showToast('Lỗi kết nối Firebase!', '❌');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function saveBudgetSetting() {
+      if (!requireAuth()) return;
+      const val = parseCurrency(document.getElementById('setting-budget').value);
+      if (val <= 0) {
+        showToast('Hạn mức phải lớn hơn 0', '⚠️');
+        return;
+      }
+      showLoading(true);
+      try {
+        const res = await fetch(`${DB_URL}/settings.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ monthlyBudget: val })
+        });
+        if (!res.ok) throw new Error();
+        settings.monthlyBudget = val;
+        renderOverview();
+        showToast('Đã lưu hạn mức ngân sách!');
+      } catch (_) {
+        showToast('Lỗi lưu cài đặt!', '❌');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function saveParty(id, payload) {
+      if (!requireAuth()) return;
+      showLoading(true);
+      try {
+        const url = id ? `${DB_URL}/parties/${id}.json` : `${DB_URL}/parties.json`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        await loadAllData();
+        closeFormModal();
+        showToast(id ? 'Đã cập nhật bữa nhậu!' : 'Đã thêm bữa nhậu mới!');
+      } catch (_) {
+        showToast('Lỗi lưu dữ liệu lên Firebase', '❌');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function deleteParty(id) {
+      if (!requireAuth()) return;
+      showLoading(true);
+      try {
+        const res = await fetch(`${DB_URL}/parties/${id}.json`, { method: 'DELETE' });
+        if (!res.ok) throw new Error();
+        parties = parties.filter(p => p.id !== id);
+        renderAll();
+        showToast('Đã xóa bữa nhậu', '🗑️');
+      } catch (_) {
+        showToast('Lỗi khi xóa dữ liệu', '❌');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName, skipAuthCheck = false) {
+      if (!skipAuthCheck && tabName !== 'overview' && !isLoggedIn) {
+        requireAuth();
+        return;
+      }
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById(`tab-${tabName}`);
+      const navBtn = document.getElementById(`nav-${tabName}`);
+      if (panel) panel.classList.add('active');
+      if (navBtn) navBtn.classList.add('active');
+    }
+
+    function switchDirTab(subTab) {
+      const isFriends = subTab === 'friends';
+      document.getElementById('subtab-friends-btn').classList.toggle('active', isFriends);
+      document.getElementById('subtab-places-btn').classList.toggle('active', !isFriends);
+      document.getElementById('dir-friends-panel').classList.toggle('hidden', !isFriends);
+      document.getElementById('dir-places-panel').classList.toggle('hidden', isFriends);
+    }
+
+    function changeMonth(delta) {
+      currentMonth.setMonth(currentMonth.getMonth() + delta);
+      renderOverview();
+    }
+
+    // ==================== RENDER ====================
+    function renderAll() {
+      document.getElementById('db-count-badge').textContent = `${parties.length} bữa`;
+      renderOverview();
+      renderHistory();
+      renderDirectory();
+      renderFormSuggestions();
+    }
+
+    function renderDirectory() {
+      // Thống kê chiến hữu từ parties
+      const fStats = {};
+      parties.forEach(p => {
+        if (!p.companions) return;
+        const amount = Number(p.amount) || 0;
+        p.companions.split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
+          const key = name.toLowerCase();
+          if (!fStats[key]) fStats[key] = { count: 0, total: 0 };
+          fStats[key].count++;
+          fStats[key].total += amount;
+        });
+      });
+
+      document.getElementById('friends-count-lbl').textContent = `${friends.length} chiến hữu`;
+      const fList = document.getElementById('friends-dir-list');
+      if (friends.length === 0) {
+        fList.innerHTML = `<div class="empty-state"><div class="empty-icon">🤝</div>Chưa có chiến hữu nào trong danh bạ</div>`;
+      } else {
+        fList.innerHTML = friends.map(f => {
+          const st = fStats[(f.name || '').trim().toLowerCase()] || { count: 0, total: 0 };
+          return `
+            <div class="dir-card">
+              <div class="dir-info">
+                <div class="dir-name">${escapeHTML(f.name)}</div>
+                <div class="dir-meta">
+                  <span>🍻 ${st.count} lần</span>
+                  <span>💰 ${formatVND(st.total)}</span>
+                </div>
+                ${f.note ? `<div class="dir-note">${escapeHTML(f.note)}</div>` : ''}
+              </div>
+              <div class="dir-actions">
+                <button type="button" class="icon-btn" onclick="openFriendModal('${f.id}')" title="Sửa">✏️</button>
+                <button type="button" class="icon-btn del" onclick="confirmDeleteFriend('${f.id}')" title="Xóa">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Thống kê quán từ parties
+      const pStats = {};
+      parties.forEach(p => {
+        const name = (p.place || '').trim();
+        if (!name) return;
+        const key = name.toLowerCase();
+        if (!pStats[key]) pStats[key] = { count: 0, ratingSum: 0, ratingCount: 0 };
+        pStats[key].count++;
+        if (p.rating) {
+          pStats[key].ratingSum += Number(p.rating);
+          pStats[key].ratingCount++;
+        }
+      });
+
+      document.getElementById('places-count-lbl').textContent = `${places.length} quán`;
+      const pList = document.getElementById('places-dir-list');
+      if (places.length === 0) {
+        pList.innerHTML = `<div class="empty-state"><div class="empty-icon">📍</div>Chưa có quán nào trong danh bạ</div>`;
+      } else {
+        pList.innerHTML = places.map(pl => {
+          const st = pStats[(pl.name || '').trim().toLowerCase()] || { count: 0, ratingSum: 0, ratingCount: 0 };
+          const avg = st.ratingCount > 0 ? (st.ratingSum / st.ratingCount).toFixed(1) : '—';
+          return `
+            <div class="dir-card">
+              <div class="dir-info">
+                <div class="dir-name">${escapeHTML(pl.name)}</div>
+                <div class="dir-meta">
+                  <span>🏷️ ${escapeHTML(pl.category || 'Khác')}</span>
+                  <span>📍 ${st.count} lần</span>
+                  <span>⭐ ${avg}</span>
+                </div>
+                ${pl.address ? `<div class="dir-note">${escapeHTML(pl.address)}</div>` : ''}
+              </div>
+              <div class="dir-actions">
+                <button type="button" class="icon-btn" onclick="openPlaceModal('${pl.id}')" title="Sửa">✏️</button>
+                <button type="button" class="icon-btn del" onclick="confirmDeletePlace('${pl.id}')" title="Xóa">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderFormSuggestions() {
+      const fDatalist = document.getElementById('friends-datalist');
+      if (fDatalist) {
+        fDatalist.innerHTML = friends.map(f => `<option value="${escapeHTML(f.name)}"></option>`).join('');
+      }
+
+      const fChips = document.getElementById('friend-chips');
+      if (fChips) {
+        fChips.innerHTML = friends.slice(0, 12).map(f =>
+          `<button type="button" class="chip-btn" onclick="addFriendChip('${escapeHTML(f.name).replace(/'/g, "\\'")}')">+ ${escapeHTML(f.name)}</button>`
+        ).join('');
+      }
+
+      const pSelect = document.getElementById('f-place');
+      if (pSelect) {
+        const currentVal = pSelect.value;
+        const options = places.map(pl =>
+          `<option value="${escapeHTML(pl.name)}">${escapeHTML(pl.name)}${pl.category ? ` (${escapeHTML(pl.category)})` : ''}</option>`
+        ).join('');
+        pSelect.innerHTML = options + `<option value="__casual__">Quán vãng lai</option>`;
+        if (currentVal && Array.from(pSelect.options).some(o => o.value === currentVal)) {
+          pSelect.value = currentVal;
+        }
+        toggleCasualPlaceField();
+      }
+    }
+
+    function toggleCasualPlaceField() {
+      const pSelect = document.getElementById('f-place');
+      const wrap = document.getElementById('casual-place-wrap');
+      if (!pSelect || !wrap) return;
+      wrap.classList.toggle('hidden', pSelect.value !== '__casual__');
+    }
+
+    function formatPlaceDisplay(p) {
+      if (!p) return 'Không rõ quán';
+      const base = (p.location || p.place || '').trim();
+      const note = (p.casualPlaceNote || '').trim();
+      if (base === 'Quán vãng lai' && note) return `Quán vãng lai (${note})`;
+      return base || 'Không rõ quán';
+    }
+
+    function addFriendChip(name) {
+      const input = document.getElementById('f-companions');
+      const current = input.value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!current.some(item => item.toLowerCase() === name.toLowerCase())) {
+        current.push(name);
+        input.value = current.join(', ');
+      }
+    }
+
+    // ==================== CRUD: CHIẾN HỮU ====================
+    function openFriendModal(id = null) {
+      if (!requireAuth()) return;
+      document.getElementById('friend-edit-id').value = id || '';
+      if (id) {
+        const f = friends.find(item => item.id === id);
+        if (!f) return;
+        document.getElementById('friend-modal-title').textContent = 'Sửa chiến hữu';
+        document.getElementById('fr-name').value = f.name || '';
+        document.getElementById('fr-note').value = f.note || '';
+      } else {
+        document.getElementById('friend-modal-title').textContent = 'Thêm chiến hữu';
+        document.getElementById('fr-name').value = '';
+        document.getElementById('fr-note').value = '';
+      }
+      document.getElementById('friend-modal').classList.remove('hidden');
+    }
+
+    function closeFriendModal() {
+      document.getElementById('friend-modal').classList.add('hidden');
+    }
+
+    async function handleFriendSubmit(e) {
+      e.preventDefault();
+      if (!requireAuth()) return;
+      const id = document.getElementById('friend-edit-id').value || null;
+      const payload = {
+        name: document.getElementById('fr-name').value.trim(),
+        note: document.getElementById('fr-note').value.trim()
+      };
+      if (!payload.name) return;
+
+      showLoading(true);
+      try {
+        const url = id ? `${DB_URL}/friends/${id}.json` : `${DB_URL}/friends.json`;
+        const res = await fetch(url, {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (id) {
+          const idx = friends.findIndex(item => item.id === id);
+          if (idx !== -1) friends[idx] = { id, ...payload };
+          else friends.push({ id, ...payload });
+        } else {
+          const newId = (data && data.name) ? data.name : `fr_${Date.now()}`;
+          friends.push({ id: newId, ...payload });
+        }
+        renderDirectory();
+        renderFormSuggestions();
+        closeFriendModal();
+        showToast(id ? 'Đã cập nhật chiến hữu!' : 'Đã thêm chiến hữu!');
+      } catch (_) {
+        showToast('Lỗi lưu chiến hữu', '❌');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function confirmDeleteFriend(id) {
+      const f = friends.find(item => item.id === id);
+      if (!f) return;
+      openConfirmModal(
+        'Xóa chiến hữu?',
+        `Xóa "${f.name}" khỏi danh bạ?`,
+        'Xóa',
+        async () => {
+          showLoading(true);
+          try {
+            const res = await fetch(`${DB_URL}/friends/${id}.json`, { method: 'DELETE' });
+            if (!res.ok) throw new Error();
+            friends = friends.filter(item => item.id !== id);
+            renderDirectory();
+            renderFormSuggestions();
+            showToast('Đã xóa chiến hữu', '🗑️');
+          } catch (_) {
+            showToast('Lỗi khi xóa chiến hữu', '❌');
+          } finally {
+            showLoading(false);
+          }
+        }
+      );
+    }
+
+    // ==================== CRUD: QUÁN ====================
+    function openPlaceModal(id = null) {
+      if (!requireAuth()) return;
+      document.getElementById('place-edit-id').value = id || '';
+      if (id) {
+        const pl = places.find(item => item.id === id);
+        if (!pl) return;
+        document.getElementById('place-modal-title').textContent = 'Sửa quán nhậu';
+        document.getElementById('pl-name').value = pl.name || '';
+        document.getElementById('pl-category').value = pl.category || 'Khác';
+        document.getElementById('pl-address').value = pl.address || '';
+      } else {
+        document.getElementById('place-modal-title').textContent = 'Thêm quán nhậu';
+        document.getElementById('pl-name').value = '';
+        document.getElementById('pl-category').value = 'Quán lẩu';
+        document.getElementById('pl-address').value = '';
+      }
+      document.getElementById('place-modal').classList.remove('hidden');
+    }
+
+    function closePlaceModal() {
+      document.getElementById('place-modal').classList.add('hidden');
+    }
+
+    async function handlePlaceSubmit(e) {
+      e.preventDefault();
+      if (!requireAuth()) return;
+      const id = document.getElementById('place-edit-id').value || null;
+      const payload = {
+        name: document.getElementById('pl-name').value.trim(),
+        category: document.getElementById('pl-category').value,
+        address: document.getElementById('pl-address').value.trim()
+      };
+      if (!payload.name) return;
+
+      showLoading(true);
+      try {
+        const url = id ? `${DB_URL}/places/${id}.json` : `${DB_URL}/places.json`;
+        const res = await fetch(url, {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (id) {
+          const idx = places.findIndex(item => item.id === id);
+          if (idx !== -1) places[idx] = { id, ...payload };
+          else places.push({ id, ...payload });
+        } else {
+          const newId = (data && data.name) ? data.name : `pl_${Date.now()}`;
+          places.push({ id: newId, ...payload });
+        }
+        renderDirectory();
+        renderFormSuggestions();
+        closePlaceModal();
+        showToast(id ? 'Đã cập nhật quán!' : 'Đã thêm quán!');
+      } catch (_) {
+        showToast('Lỗi lưu thông tin quán', '❌');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function confirmDeletePlace(id) {
+      const pl = places.find(item => item.id === id);
+      if (!pl) return;
+      openConfirmModal(
+        'Xóa quán nhậu?',
+        `Xóa "${pl.name}" khỏi danh bạ?`,
+        'Xóa',
+        async () => {
+          showLoading(true);
+          try {
+            const res = await fetch(`${DB_URL}/places/${id}.json`, { method: 'DELETE' });
+            if (!res.ok) throw new Error();
+            places = places.filter(item => item.id !== id);
+            renderDirectory();
+            renderFormSuggestions();
+            showToast('Đã xóa quán', '🗑️');
+          } catch (_) {
+            showToast('Lỗi khi xóa quán', '❌');
+          } finally {
+            showLoading(false);
+          }
+        }
+      );
+    }
+
+    function changeMonth(delta) {
+      currentMonth.setMonth(currentMonth.getMonth() + delta);
+      renderOverview();
+    }
+
+    // ==================== RENDER ====================
+    function renderAll() {
+      document.getElementById('db-count-badge').textContent = `${parties.length} bữa`;
+      renderOverview();
+      renderHistory();
+      renderDirectory();
+      renderFormSuggestions();
+    }
+
+    function renderOverview() {
+      const y = currentMonth.getFullYear();
+      const m = currentMonth.getMonth();
+      document.getElementById('month-label').textContent = `Tháng ${String(m + 1).padStart(2, '0')}/${y}`;
+
+      const monthParties = parties.filter(p => {
+        if (!p.datetime) return false;
+        const d = new Date(p.datetime);
+        return d.getFullYear() === y && d.getMonth() === m;
+      });
+
+      const totalSpend = monthParties.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const totalDrinks = monthParties.reduce((s, p) => s + (Number(p.drinkQty) || 0), 0);
+
+      document.getElementById('stat-total-spend').textContent = formatVND(totalSpend);
+      document.getElementById('stat-party-count').textContent = monthParties.length;
+      document.getElementById('stat-drink-total').textContent = totalDrinks;
+      document.getElementById('budget-limit-display').textContent = formatVND(settings.monthlyBudget);
+
+      const pct = settings.monthlyBudget > 0 ? Math.round((totalSpend / settings.monthlyBudget) * 100) : 0;
+      const fill = document.getElementById('budget-progress');
+      fill.style.width = `${Math.min(100, pct)}%`;
+      fill.className = 'progress-fill' + (pct >= 100 ? ' danger' : pct >= 75 ? ' warn' : '');
+      document.getElementById('budget-status-text').textContent =
+        pct >= 100 ? `⚠️ Vượt hạn mức (${pct}%)` : pct >= 75 ? `⚡ Sắp chạm ngưỡng (${pct}%)` : `${pct}% hạn mức`;
+
+      // Weekday chart (T2 -> CN)
+      const dayCounts = [0, 0, 0, 0, 0, 0, 0];
+      monthParties.forEach(p => {
+        const jsDay = new Date(p.datetime).getDay();
+        const idx = jsDay === 0 ? 6 : jsDay - 1;
+        dayCounts[idx]++;
+      });
+      const maxC = Math.max(1, ...dayCounts);
+      const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+      document.getElementById('weekday-chart').innerHTML = dayCounts.map((c, i) => {
+        const h = c > 0 ? Math.max(16, Math.round((c / maxC) * 76)) : 6;
+        const cls = c > 0 && c === maxC ? 'peak' : c > 0 ? 'active' : '';
+        return `
+          <div class="bar-col">
+            <span class="bar-count ${c > 0 ? 'has-val' : ''}">${c}</span>
+            <div class="bar-rect ${cls}" style="height:${h}px"></div>
+            <span class="bar-label">${labels[i]}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Top places
+      const placeMap = {};
+      parties.forEach(p => {
+        const name = (p.place || '').trim();
+        if (!name) return;
+        if (!placeMap[name]) placeMap[name] = { count: 0, total: 0 };
+        placeMap[name].count++;
+        placeMap[name].total += Number(p.amount) || 0;
+      });
+      const topPlaces = Object.entries(placeMap).sort((a, b) => b[1].count - a[1].count || b[1].total - a[1].total).slice(0, 5);
+      document.getElementById('top-places-list').innerHTML = topPlaces.length
+        ? topPlaces.map(([name, st], i) => `
+            <div class="rank-item">
+              <div class="rank-left">
+                <div class="rank-num">${i + 1}</div>
+                <div class="rank-info">
+                  <div class="rank-name">${escapeHTML(name)}</div>
+                  <div class="rank-meta">${st.count} lần ghé</div>
+                </div>
+              </div>
+              <div class="rank-val">${formatVND(st.total)}</div>
+            </div>
+          `).join('')
+        : `<div class="empty-state">Chưa có dữ liệu quán ruột</div>`;
+
+      // Top friends
+      const friendMap = {};
+      parties.forEach(p => {
+        if (!p.companions) return;
+        p.companions.split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
+          friendMap[name] = (friendMap[name] || 0) + 1;
+        });
+      });
+      const topFriends = Object.entries(friendMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      document.getElementById('top-friends-list').innerHTML = topFriends.length
+        ? topFriends.map(([name, count], i) => `
+            <div class="rank-item">
+              <div class="rank-left">
+                <div class="rank-num">${i + 1}</div>
+                <div class="rank-info">
+                  <div class="rank-name">${escapeHTML(name)}</div>
+                  <div class="rank-meta">Chiến hữu thân thiết</div>
+                </div>
+              </div>
+              <div class="rank-val">${count} bữa</div>
+            </div>
+          `).join('')
+        : `<div class="empty-state">Chưa có dữ liệu chiến hữu</div>`;
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const sorted = [...parties].sort((a, b) => new Date(b.datetime || 0) - new Date(a.datetime || 0));
+      const filtered = q
+        ? sorted.filter(p =>
+            (p.place || '').toLowerCase().includes(q) ||
+            (p.occasion || '').toLowerCase().includes(q) ||
+            (p.companions || '').toLowerCase().includes(q)
+          )
+        : sorted;
+
+      const container = document.getElementById('history-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">🍻</div>Không tìm thấy bữa nhậu nào</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => `
+        <article class="party-card" onclick="openDetailModal('${p.id}')">
+          <div class="party-top">
+            <div>
+              <span class="party-tag">${escapeHTML(p.occasion || 'Khác')}</span>
+              <div class="party-place">${escapeHTML(formatPlaceDisplay(p))}</div>
+            </div>
+            <div class="party-amount">${formatVND(p.amount)}</div>
+          </div>
+          <div class="party-meta">
+            <span>📅 ${escapeHTML(formatDateDisplay(p.datetime))}</span>
+            <span>👥 ${escapeHTML(p.companions || '')}</span>
+          </div>
+          <div class="party-footer">
+            <span>🥴 ${escapeHTML(DRUNK_LABELS[p.drunkLevel] || '1 - Tỉnh táo')}</span>
+            <span>${p.drinkQty ? `${escapeHTML(p.drinkType || 'Bia')} • ${p.drinkQty}` : escapeHTML(p.payment || 'Chia đều (Campuchia)')}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ==================== MODALS ====================
+    function toggleExtraFields() {
+      const el = document.getElementById('extra-fields');
+      const arrow = document.getElementById('extra-arrow');
+      const isHidden = el.classList.toggle('hidden');
+      arrow.textContent = isHidden ? '▼' : '▲';
+    }
+
+    function openFormModal(party = null) {
+      if (!requireAuth()) return;
+      document.getElementById('party-form').reset();
+      document.getElementById('extra-fields').classList.add('hidden');
+      document.getElementById('extra-arrow').textContent = '▼';
+      renderFormSuggestions();
+
+      const pSelect = document.getElementById('f-place');
+      const casualNoteInput = document.getElementById('f-casual-note');
+
+      if (party) {
+        document.getElementById('form-modal-title').textContent = 'Sửa bữa nhậu';
+        document.getElementById('edit-id').value = party.id;
+        document.getElementById('f-datetime').value = party.datetime || getLocalDatetimeString();
+        document.getElementById('f-occasion').value = party.occasion || 'Khác';
+        document.getElementById('f-companions').value = party.companions || '';
+        const savedName = (party.location || party.place || '').trim();
+        const existsInDir = Array.from(pSelect.options).some(o => o.value !== '__casual__' && o.value === savedName);
+        if (existsInDir) {
+          pSelect.value = savedName;
+          casualNoteInput.value = '';
+        } else {
+          pSelect.value = '__casual__';
+          casualNoteInput.value = party.casualPlaceNote || (savedName !== 'Quán vãng lai' ? savedName : '');
+        }
+        toggleCasualPlaceField();
+        document.getElementById('f-amount').value = party.amount ? Number(party.amount).toLocaleString('en-US') : '';
+        document.getElementById('f-payment').value = party.payment || 'Chia đều (Campuchia)';
+        document.getElementById('f-debt').value = party.debt || 'Đã thanh toán';
+        document.getElementById('f-total-bill').value = party.totalBill ? Number(party.totalBill).toLocaleString('en-US') : '';
+        document.getElementById('f-drink-type').value = party.drinkType || 'Bia lon/chai';
+        document.getElementById('f-drink-qty').value = party.drinkQty || '';
+        document.getElementById('f-drunk').value = party.drunkLevel || '1';
+        document.getElementById('f-hangover').value = party.hangover || 'Bình thường';
+        document.getElementById('f-transport').value = party.transport || 'Grab/Taxi';
+        document.getElementById('f-rating').value = party.rating || '4';
+        document.getElementById('f-note').value = party.note || '';
+      } else {
+        document.getElementById('form-modal-title').textContent = 'Thêm bữa nhậu mới';
+        document.getElementById('edit-id').value = '';
+        document.getElementById('f-datetime').value = getLocalDatetimeString();
+        pSelect.value = places.length > 0 ? places[0].name : '__casual__';
+        casualNoteInput.value = '';
+        toggleCasualPlaceField();
+      }
+
+      document.getElementById('form-modal').classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+      document.getElementById('form-modal').classList.add('hidden');
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      if (!requireAuth()) return;
+      const id = document.getElementById('edit-id').value || null;
+      const selectedPlace = document.getElementById('f-place').value;
+      const isCasual = selectedPlace === '__casual__';
+      const casualPlaceNote = isCasual ? document.getElementById('f-casual-note').value.trim() : '';
+      const finalPlace = isCasual ? 'Quán vãng lai' : selectedPlace;
+      const payload = {
+        datetime: document.getElementById('f-datetime').value,
+        occasion: document.getElementById('f-occasion').value,
+        companions: document.getElementById('f-companions').value.trim(),
+        place: finalPlace,
+        location: finalPlace,
+        casualPlaceNote,
+        amount: parseCurrency(document.getElementById('f-amount').value),
+        payment: document.getElementById('f-payment').value,
+        debt: document.getElementById('f-debt').value,
+        totalBill: parseCurrency(document.getElementById('f-total-bill').value),
+        drinkType: document.getElementById('f-drink-type').value,
+        drinkQty: parseInt(document.getElementById('f-drink-qty').value, 10) || 0,
+        drunkLevel: parseInt(document.getElementById('f-drunk').value, 10) || 1,
+        hangover: document.getElementById('f-hangover').value,
+        transport: document.getElementById('f-transport').value,
+        rating: parseInt(document.getElementById('f-rating').value, 10) || 4,
+        note: document.getElementById('f-note').value.trim()
+      };
+      saveParty(id, payload);
+    }
+
+    function openDetailModal(id) {
+      const p = parties.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById('detail-title').textContent = formatPlaceDisplay(p);
+      const stars = '⭐'.repeat(Math.min(5, Math.max(1, Number(p.rating) || 4)));
+
+      const rows = [
+        ['Thời gian', formatDateDisplay(p.datetime)],
+        ['Dịp / Tiệc', p.occasion || 'Khác'],
+        ['Với ai', p.companions || '—'],
+        ['Thực chi', formatVND(p.amount)],
+        ['Thanh toán', p.payment || 'Chia đều (Campuchia)'],
+        ['Công nợ', p.debt || 'Đã thanh toán'],
+        p.totalBill ? ['Tổng bill cả bàn', formatVND(p.totalBill)] : null,
+        ['Đồ uống', `${p.drinkType || 'Bia'} (${p.drinkQty || 0} lon/ly)`],
+        ['Mức độ say', DRUNK_LABELS[p.drunkLevel] || '1 - Tỉnh táo'],
+        ['Sáng hôm sau', p.hangover || 'Bình thường'],
+        ['Phương tiện về', p.transport || '—'],
+        ['Đánh giá quán', stars],
+        p.note ? ['Ghi chú', p.note] : null
+      ].filter(Boolean);
+
+      document.getElementById('detail-body').innerHTML = rows.map(([k, v]) => `
+        <div class="detail-row">
+          <span class="detail-key">${escapeHTML(k)}</span>
+          <span class="detail-val">${escapeHTML(v)}</span>
+        </div>
+      `).join('');
+
+      const footer = document.getElementById('detail-footer');
+      footer.classList.toggle('hidden', !isLoggedIn);
+
+      document.getElementById('btn-detail-edit').onclick = () => {
+        closeDetailModal();
+        openFormModal(p);
+      };
+      document.getElementById('btn-detail-delete').onclick = () => {
+        openConfirmModal(
+          'Xóa bữa nhậu này?',
+          `Dữ liệu tại "${p.place}" sẽ bị xóa vĩnh viễn khỏi Firebase.`,
+          'Xóa luôn',
+          () => {
+            closeDetailModal();
+            deleteParty(p.id);
+          }
+        );
+      };
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, yesText, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const yesBtn = document.getElementById('btn-confirm-yes');
+      yesBtn.textContent = yesText;
+      yesBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // Export functions to window for inline onclick bindings
+    window.handleAuthClick = handleAuthClick;
+    window.openLoginModal = openLoginModal;
+    window.closeLoginModal = closeLoginModal;
+
+    // ==================== BACKUP & SAMPLE ====================
+    function exportDataJSON() {
+      const data = { exportedAt: new Date().toISOString(), settings, friends, places, parties };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `so-nhau-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file JSON sao lưu!');
+    }
+
+    async function seedSampleData() {
+      if (!requireAuth()) return;
+      if (parties.length > 0) {
+        showToast('Chỉ tạo mẫu khi danh sách đang trống', '⚠️');
+        return;
+      }
+      const now = new Date();
+      const samples = [
+        {
+          datetime: getLocalDatetimeString(now),
+          occasion: 'Liên hoan team',
+          companions: 'Anh Hùng, Minh, Linh',
+          place: 'Lẩu Thái 123',
+          amount: 420000,
+          payment: 'Chia đều (Campuchia)',
+          debt: 'Đã thanh toán',
+          totalBill: 1680000,
+          drinkType: 'Bia lon/chai',
+          drinkQty: 5,
+          drunkLevel: 3,
+          hangover: 'Bình thường',
+          transport: 'Grab/Taxi',
+          rating: 5,
+          note: 'Nước lẩu ngon, phục vụ nhanh.'
+        },
+        {
+          datetime: getLocalDatetimeString(new Date(now.getTime() - 86400000 * 3)),
+          occasion: 'Gặp bạn cũ',
+          companions: 'Tuấn, Minh',
+          place: 'Quán Nướng Ngói Phố Cổ',
+          amount: 350000,
+          payment: 'Chia đều (Campuchia)',
+          debt: 'Đã thanh toán',
+          totalBill: 1050000,
+          drinkType: 'Bia hơi',
+          drinkQty: 4,
+          drunkLevel: 2,
+          hangover: 'Bình thường',
+          transport: 'Bạn chở về',
+          rating: 4,
+          note: 'Hơi đông vào cuối tuần.'
+        }
+      ];
+
+      showLoading(true);
+      try {
+        for (const item of samples) {
+          await fetch(`${DB_URL}/parties.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item)
+          });
+        }
+        await loadAllData();
+        showToast('Đã tạo dữ liệu mẫu!');
+      } catch (_) {
+        showToast('Lỗi tạo dữ liệu mẫu', '❌');
+      } finally {
+        showLoading(false);
+      }
+    }
+  </script>
+</body>
+</html>
