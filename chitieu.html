@@ -1711,6 +1711,7 @@
                             <option value="cash">Tiền mặt</option>
                             <option value="bank">Ngân hàng</option>
                             <option value="ewallet">Ví điện tử</option>
+                            <option value="crypto">Ví Crypto</option>
                             <option value="credit">Thẻ tín dụng</option>
                             <option value="investment">Đầu tư</option>
                         </select>
@@ -2705,6 +2706,7 @@
                     { key: 'cash', label: 'Tiền mặt', icon: '💵' },
                     { key: 'bank', label: 'Ngân hàng', icon: '🏦' },
                     { key: 'ewallet', label: 'Ví điện tử', icon: '📱' },
+                    { key: 'crypto', label: 'Ví Crypto', icon: '🪙' },
                     { key: 'credit', label: 'Thẻ tín dụng', icon: '💳' },
                     { key: 'investment', label: 'Đầu tư', icon: '📈' }
                 ];
@@ -2909,10 +2911,19 @@
                 });
 
                 let inc = 0, exp = 0;
+                if (isUsd && period === 'all' && !q && (Number(acc.initialBalance) || 0) > 0) {
+                    inc += Number(acc.initialBalance) || 0;
+                }
                 filtered.forEach(function (t) {
                     const a = tl.effAmtMap[t.id] != null ? tl.effAmtMap[t.id] : (Number(t.amount) || 0);
-                    if ((t.type === 'income' && t.accountId === accId) || (t.type === 'transfer' && t.toAccountId === accId)) inc += a;
-                    else if ((t.type === 'expense' && t.accountId === accId) || (t.type === 'transfer' && t.fromAccountId === accId)) exp += a;
+                    if (t.type === 'income' && t.accountId === accId) {
+                        inc += a;
+                    } else if (t.type === 'transfer' && t.toAccountId === accId) {
+                        const recvAmt = (t.receiveAmount != null && Number(t.receiveAmount) > 0) ? Number(t.receiveAmount) : a;
+                        inc += recvAmt;
+                    } else if ((t.type === 'expense' && t.accountId === accId) || (t.type === 'transfer' && t.fromAccountId === accId)) {
+                        exp += a;
+                    }
                 });
                 const incEl = document.getElementById('accDetailInc');
                 const expEl = document.getElementById('accDetailExp');
