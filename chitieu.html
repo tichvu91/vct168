@@ -1991,7 +1991,15 @@
             }
 
             function parseUsd(str) {
-                const s = String(str == null ? '' : str).trim().replace(/,/g, '').replace(/[^0-9.\-]/g, '');
+                let s = String(str == null ? '' : str).trim().replace(/\s/g, '');
+                if (!s) return 0;
+                // Nếu chỉ có dấu phẩy (kiểu bàn phím VN) thì đổi thành dấu chấm thập phân
+                if (s.includes(',') && !s.includes('.')) {
+                    s = s.replace(',', '.');
+                } else {
+                    s = s.replace(/,/g, '');
+                }
+                s = s.replace(/[^0-9.\-]/g, '');
                 const v = parseFloat(s);
                 return isNaN(v) ? 0 : v;
             }
@@ -3551,7 +3559,15 @@
                 const accId = document.getElementById('txAccount').value;
                 const isUsd = isUsdAccount(accId);
                 if (isUsd) {
-                    input.value = String(input.value || '').replace(/[^0-9.\-]/g, '');
+                    // Cho phép nhập số thập phân với dấu . hoặc , (chỉ giữ 1 dấu thập phân)
+                    let val = String(input.value || '').replace(/,/g, '.').replace(/[^0-9.\-]/g, '');
+                    const isNeg = val.startsWith('-');
+                    val = val.replace(/-/g, '');
+                    const parts = val.split('.');
+                    if (parts.length > 2) {
+                        val = parts[0] + '.' + parts.slice(1).join('');
+                    }
+                    input.value = (isNeg ? '-' : '') + val;
                     if (state.txType === 'transfer') {
                         const usdVal = parseUsd(input.value);
                         const vndEl = document.getElementById('txVndReceiveAmount');
@@ -3850,7 +3866,7 @@
                     btn.classList.toggle('active', btn.getAttribute('data-txtype') === type);
                 });
                 const isTrf = type === 'transfer';
-                const allowUsdSource = (type === 'income' || type === 'transfer');
+                const allowUsdSource = true;
                 const curAcc = document.getElementById('txAccount').value;
                 populateAccSelect('txAccount', curAcc, allowUsdSource);
                 populateAccSelect('txToAccount', document.getElementById('txToAccount').value, false);
@@ -3932,7 +3948,7 @@
             async function saveTx() {
                 const accIdForParse = document.getElementById('txAccount').value;
                 const isUsdFrom = isUsdAccount(accIdForParse);
-                const isUsdTx = (state.txType === 'income' || state.txType === 'transfer') && isUsdFrom;
+                const isUsdTx = isUsdFrom;
                 const amt = isUsdTx
                     ? parseUsd(document.getElementById('txAmount').value)
                     : parseMoney(document.getElementById('txAmount').value);
