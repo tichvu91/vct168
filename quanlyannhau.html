@@ -1174,9 +1174,48 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">🤝 Top chiến hữu</div>
-            <div class="card-sub">Số lần &amp; Tổng chi</div>
+            <div class="card-sub">Số lần &amp; Gần nhất</div>
           </div>
           <div id="top-friends-list" class="rank-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LỊCH SỬ (ADMIN) -->
+      <section id="tab-history" class="tab-panel">
+        <div id="date-filter-banner" class="filter-banner hidden">
+          <span id="date-filter-text">Đang lọc ngày: --/--/----</span>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="clearDateFilter()">Xem tất cả</button>
+        </div>
+
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="search-input" type="text" placeholder="Tìm theo quán, dịp, chiến hữu..." oninput="renderHistory()" />
+        </div>
+
+        <div id="history-list" class="party-list"></div>
+      </section>
+
+      <!-- TAB 3: DANH BẠ (ADMIN) -->
+      <section id="tab-directory" class="tab-panel">
+        <div class="sub-tabs">
+          <button id="subtab-friends-btn" type="button" class="sub-tab-btn active" onclick="switchDirSubTab('friends')">🤝 Chiến hữu</button>
+          <button id="subtab-places-btn" type="button" class="sub-tab-btn" onclick="switchDirSubTab('places')">📍 Quán nhậu</button>
+        </div>
+
+        <div id="dir-friends-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span id="friends-count-label" class="card-sub">0 chiến hữu</span>
+            <button type="button" class="btn btn-sm btn-amber" onclick="openFriendModal()">+ Thêm chiến hữu</button>
+          </div>
+          <div id="friends-dir-list" class="stack-gap"></div>
+        </div>
+
+        <div id="dir-places-panel" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span id="places-count-label" class="card-sub">0 quán</span>
+            <button type="button" class="btn btn-sm btn-amber" onclick="openPlaceModal()">+ Thêm quán</button>
+          </div>
+          <div id="places-dir-list" class="stack-gap"></div>
         </div>
       </section>
 
@@ -1536,6 +1575,7 @@
     let isLoggedIn = localStorage.getItem('so_nhau_logged_in') === 'true';
     let currentMonth = new Date();
     let selectedDateFilter = null;
+    let activeDirSubTab = 'friends';
     let toastTimer = null;
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1762,6 +1802,7 @@
     // ==================== FIREBASE REST ====================
     async function loadAllData() {
       showLoading(true);
+      let loaded = false;
       try {
         const [pRes, sRes, aRes, fRes, plRes] = await Promise.all([
           fetch(`${DB_URL}/parties.json`),
@@ -1787,20 +1828,342 @@
         if (sData && sData.monthlyBudget) {
           settings.monthlyBudget = Number(sData.monthlyBudget);
         }
-        document.getElementById('setting-budget').value = settings.monthlyBudget.toLocaleString('en-US');
+        const budgetEl = document.getElementById('setting-budget');
+        if (budgetEl) {
+          budgetEl.value = settings.monthlyBudget.toLocaleString('en-US');
+        }
 
         parties = (pData && typeof pData === 'object') ? Object.keys(pData).map(id => ({ id, ...pData[id] })) : [];
         friends = (fData && typeof fData === 'object') ? Object.keys(fData).map(id => ({ id, ...fData[id] })) : [];
         places = (plData && typeof plData === 'object') ? Object.keys(plData).map(id => ({ id, ...plData[id] })) : [];
-
-        renderAll();
-      } catch (_) {
+        loaded = true;
+      } catch (err) {
+        console.error('Firebase fetch error:', err);
         showToast('Lỗi kết nối Firebase!', '❌');
       } finally {
         showLoading(false);
       }
+
+      if (loaded) {
+        try {
+          renderAll();
+        } catch (renderErr) {
+          console.error('Render error after loading data:', renderErr);
+        }
+      }
     }
 
+    // ==================== NAVIGATION & MONTH ====================
+    function switchTab(tabName, silent = false) {
+      if (!isLoggedIn && tabName !== 'overview') {
+        if (!silent) requireAuth();
+        return;
+      }
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const navBtn = document.getElementById(`nav-${tabName}`);
+      if (navBtn) navBtn.classList.add('active');
+    }
+
+    function switchDirSubTab(sub) {
+      activeDirSubTab = sub;
+      document.getElementById('subtab-friends-btn').classList.toggle('active', sub === 'friends');
+      document.getElementById('subtab-places-btn').classList.toggle('active', sub === 'places');
+      document.getElementById('dir-friends-panel').classList.toggle('hidden', sub !== 'friends');
+      document.getElementById('dir-places-panel').classList.toggle('hidden', sub !== 'places');
+    }
+
+    function changeMonth(delta) {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1);
+      renderOverview();
+    }
+
+    function openDateHistory(dateKey) {
+      if (!isLoggedIn) {
+        showToast('Đăng nhập Admin để xem lịch sử chi tiết', '🔒');
+        return;
+      }
+      selectedDateFilter = dateKey;
+      const searchEl = document.getElementById('search-input');
+      if (searchEl) searchEl.value = '';
+      switchTab('history');
+      renderHistory();
+    }
+
+    function clearDateFilter() {
+      selectedDateFilter = null;
+      renderHistory();
+    }
+
+    // ==================== RENDERING ====================
+    function renderAll() {
+      renderOverview();
+      renderHistory();
+      renderDirectory();
+      renderFormSuggestions();
+      const dbCount = document.getElementById('db-count-badge');
+      if (dbCount) dbCount.textContent = `${parties.length} bữa`;
+    }
+
+    function renderOverview() {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+      const pad = n => String(n).padStart(2, '0');
+
+      const monthLabel = document.getElementById('month-label');
+      if (monthLabel) monthLabel.textContent = `Tháng ${pad(month + 1)}/${year}`;
+
+      const monthParties = parties.filter(p => {
+        const d = new Date(p.datetime || p.date || '');
+        return !isNaN(d) && d.getFullYear() === year && d.getMonth() === month;
+      });
+
+      const totalSpend = monthParties.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      const totalDrinks = monthParties.reduce((sum, p) => sum + (Number(p.drinkQty) || 0), 0);
+      const limit = Number(settings.monthlyBudget) || 2000000;
+      const pct = limit > 0 ? Math.round((totalSpend / limit) * 100) : 0;
+
+      document.getElementById('stat-total-spend').textContent = formatVND(totalSpend);
+      document.getElementById('stat-party-count').textContent = monthParties.length;
+      document.getElementById('stat-drink-total').textContent = totalDrinks;
+      document.getElementById('budget-limit-display').textContent = formatVND(limit);
+      document.getElementById('budget-status-text').textContent = `${pct}% hạn mức`;
+
+      const fill = document.getElementById('budget-progress');
+      fill.style.width = `${Math.min(100, pct)}%`;
+      fill.className = 'progress-fill';
+      if (pct >= 100) fill.classList.add('danger');
+      else if (pct >= 75) fill.classList.add('warn');
+
+      // Monthly Calendar
+      const dayStats = {};
+      monthParties.forEach(p => {
+        const key = getDateKey(p.datetime || p.date);
+        if (!key) return;
+        if (!dayStats[key]) dayStats[key] = { count: 0, amount: 0 };
+        dayStats[key].count += 1;
+        dayStats[key].amount += Number(p.amount) || 0;
+      });
+
+      const firstDay = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+
+      let calHTML = '';
+      for (let i = 0; i < startOffset; i++) {
+        calHTML += `<div class="cal-cell empty"></div>`;
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${year}-${pad(month + 1)}-${pad(day)}`;
+        const st = dayStats[key];
+        if (st) {
+          calHTML += `
+            <div class="cal-cell has-data" onclick="openDateHistory('${key}')">
+              <div class="cal-top">
+                <span class="cal-day">${day}</span>
+                <span class="cal-badge">${st.count}</span>
+              </div>
+              <div class="cal-amount">${formatShortMoney(st.amount)}</div>
+            </div>
+          `;
+        } else {
+          calHTML += `
+            <div class="cal-cell">
+              <div class="cal-top"><span class="cal-day">${day}</span></div>
+            </div>
+          `;
+        }
+      }
+      document.getElementById('month-calendar').innerHTML = calHTML;
+
+      // Top quán ruột
+      const placeMap = {};
+      monthParties.forEach(p => {
+        const name = (p.place || 'Chưa rõ').trim();
+        if (!placeMap[name]) placeMap[name] = { name, count: 0, amount: 0 };
+        placeMap[name].count += 1;
+        placeMap[name].amount += Number(p.amount) || 0;
+      });
+      const topPlaces = Object.values(placeMap)
+        .sort((a, b) => b.count - a.count || b.amount - a.amount)
+        .slice(0, 5);
+
+      const topPlacesEl = document.getElementById('top-places-list');
+      topPlacesEl.innerHTML = topPlaces.length ? topPlaces.map((pl, i) => `
+        <div class="rank-item">
+          <div class="rank-left">
+            <div class="rank-num">${i + 1}</div>
+            <div class="rank-info">
+              <div class="rank-name">${escapeHTML(pl.name)}</div>
+              <div class="rank-meta">${pl.count} lần ghé</div>
+            </div>
+          </div>
+          <div class="rank-val">${formatVND(pl.amount)}</div>
+        </div>
+      `).join('') : `<div class="empty-state">Chưa có dữ liệu tháng này</div>`;
+
+      // Top chiến hữu (Số lần & Ngày gặp gần nhất)
+      const friendMap = {};
+      parties.forEach(p => {
+        const raw = typeof p.companions === 'string' ? p.companions : '';
+        const d = new Date(p.datetime || p.date || '');
+        const ts = isNaN(d) ? 0 : d.getTime();
+        const names = raw.split(',').map(s => s.trim()).filter(Boolean);
+        names.forEach(name => {
+          if (!friendMap[name]) friendMap[name] = { name, count: 0, lastTs: 0 };
+          friendMap[name].count += 1;
+          if (ts > friendMap[name].lastTs) friendMap[name].lastTs = ts;
+        });
+      });
+      const topFriends = Object.values(friendMap)
+        .sort((a, b) => b.count - a.count || b.lastTs - a.lastTs)
+        .slice(0, 5);
+
+      const topFriendsEl = document.getElementById('top-friends-list');
+      if (topFriendsEl) {
+        topFriendsEl.innerHTML = topFriends.length ? topFriends.map((fr, i) => {
+          let lastDateStr = '--/--';
+          if (fr.lastTs > 0) {
+            const ld = new Date(fr.lastTs);
+            lastDateStr = `${pad(ld.getDate())}/${pad(ld.getMonth() + 1)}`;
+          }
+          return `
+            <div class="rank-item">
+              <div class="rank-left">
+                <div class="rank-num">${i + 1}</div>
+                <div class="rank-info">
+                  <div class="rank-name">${escapeHTML(fr.name)}</div>
+                  <div class="rank-meta">${fr.count} lần đi chung</div>
+                </div>
+              </div>
+              <div class="rank-val">${lastDateStr}</div>
+            </div>
+          `;
+        }).join('') : `<div class="empty-state">Chưa có dữ liệu chiến hữu</div>`;
+      }
+    }
+
+    function renderHistory() {
+      const listEl = document.getElementById('history-list');
+      if (!listEl) return;
+
+      const banner = document.getElementById('date-filter-banner');
+      const bannerText = document.getElementById('date-filter-text');
+      if (selectedDateFilter) {
+        const [y, m, d] = selectedDateFilter.split('-');
+        bannerText.textContent = `Đang xem ngày: ${d}/${m}/${y}`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const filtered = [...parties]
+        .filter(p => {
+          if (selectedDateFilter && getDateKey(p.datetime || p.date) !== selectedDateFilter) return false;
+          if (!q) return true;
+          const hay = `${p.place || ''} ${p.occasion || ''} ${p.companions || ''} ${p.note || ''}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .sort((a, b) => new Date(b.datetime || b.date || 0) - new Date(a.datetime || a.date || 0));
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">🍺</div>Chưa có bữa nhậu nào phù hợp</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => `
+        <div class="party-card" onclick="openDetailModal('${p.id}')">
+          <div class="party-top">
+            <div>
+              <span class="party-tag">${escapeHTML(p.occasion || 'Khác')}</span>
+              <div class="party-place">${escapeHTML(p.place || 'Chưa rõ quán')}</div>
+            </div>
+            <div class="party-amount">${formatVND(p.amount)}</div>
+          </div>
+          <div class="party-meta">
+            <span>📅 ${escapeHTML(formatDateDisplay(p.datetime || p.date))}</span>
+            <span>👥 ${escapeHTML(p.companions || '—')}</span>
+          </div>
+          <div class="party-footer">
+            <span>😅 ${escapeHTML(DRUNK_LABELS[p.drunkLevel] || '1 - Tỉnh táo')}</span>
+            <span>${escapeHTML(p.drinkType || 'Bia')} • ${p.drinkQty || 0}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDirectory() {
+      const fCount = document.getElementById('friends-count-label');
+      const fList = document.getElementById('friends-dir-list');
+      if (fCount) fCount.textContent = `${friends.length} chiến hữu`;
+      if (fList) {
+        fList.innerHTML = friends.length ? friends.map(f => {
+          const count = parties.filter(p => (p.companions || '').toLowerCase().includes((f.name || '').toLowerCase())).length;
+          return `
+            <div class="dir-card">
+              <div class="dir-info">
+                <div class="dir-name">${escapeHTML(f.name)}</div>
+                <div class="dir-meta"><span>🍻 ${count} bữa đi chung</span></div>
+                ${f.note ? `<div class="dir-note">${escapeHTML(f.note)}</div>` : ''}
+              </div>
+              <div class="dir-actions">
+                <button type="button" class="icon-btn" onclick="openFriendModal('${f.id}')" title="Sửa">✏️</button>
+                <button type="button" class="icon-btn del" onclick="confirmDeleteFriend('${f.id}')" title="Xóa">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="empty-state">Chưa có chiến hữu nào trong danh bạ</div>`;
+      }
+
+      const pCount = document.getElementById('places-count-label');
+      const pList = document.getElementById('places-dir-list');
+      if (pCount) pCount.textContent = `${places.length} quán`;
+      if (pList) {
+        pList.innerHTML = places.length ? places.map(pl => {
+          const matched = parties.filter(p => (p.place || '').startsWith(pl.name || ''));
+          const total = matched.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+          return `
+            <div class="dir-card">
+              <div class="dir-info">
+                <div class="dir-name">${escapeHTML(pl.name)}</div>
+                <div class="dir-meta">
+                  <span>🏷️ ${escapeHTML(pl.category || 'Khác')}</span>
+                  <span>🍻 ${matched.length} lần • ${formatVND(total)}</span>
+                </div>
+                ${pl.address ? `<div class="dir-note">📍 ${escapeHTML(pl.address)}</div>` : ''}
+              </div>
+              <div class="dir-actions">
+                <button type="button" class="icon-btn" onclick="openPlaceModal('${pl.id}')" title="Sửa">✏️</button>
+                <button type="button" class="icon-btn del" onclick="confirmDeletePlace('${pl.id}')" title="Xóa">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="empty-state">Chưa có quán nào trong danh bạ</div>`;
+      }
+    }
+
+    function renderFormSuggestions() {
+      const dl = document.getElementById('friends-datalist');
+      if (dl) {
+        dl.innerHTML = friends.map(f => `<option value="${escapeHTML(f.name)}"></option>`).join('');
+      }
+      const pSelect = document.getElementById('f-place');
+      if (pSelect) {
+        const currentVal = pSelect.value;
+        pSelect.innerHTML = places.length
+          ? places.map(pl => `<option value="${escapeHTML(pl.name)}">${escapeHTML(pl.name)} (${escapeHTML(pl.category || 'Khác')})</option>`).join('')
+          : `<option value="">-- Chưa có quán trong danh bạ --</option>`;
+        if (currentVal && places.some(pl => pl.name === currentVal)) {
+          pSelect.value = currentVal;
+        }
+      }
+    }
+
+    // ==================== CRUD: SETTINGS & PARTIES ====================
     async function saveBudgetSetting() {
       if (!requireAuth()) return;
       const val = parseCurrency(document.getElementById('setting-budget').value);
@@ -1820,14 +2183,13 @@
         renderOverview();
         showToast('Đã lưu hạn mức ngân sách!');
       } catch (_) {
-        showToast('Lỗi lưu cài đặt!', '❌');
+        showToast('Lỗi lưu cài đặt', '❌');
       } finally {
         showLoading(false);
       }
     }
 
     async function saveParty(id, payload) {
-      if (!requireAuth()) return;
       showLoading(true);
       try {
         const url = id ? `${DB_URL}/parties/${id}.json` : `${DB_URL}/parties.json`;
@@ -1839,7 +2201,7 @@
         if (!res.ok) throw new Error();
         const data = await res.json();
         if (id) {
-          const idx = parties.findIndex(p => p.id === id);
+          const idx = parties.findIndex(item => item.id === id);
           if (idx !== -1) parties[idx] = { id, ...payload };
         } else {
           const newId = (data && data.name) ? data.name : `p_${Date.now()}`;
@@ -1847,7 +2209,7 @@
         }
         renderAll();
         closeFormModal();
-        showToast(id ? 'Đã cập nhật bữa nhậu!' : 'Đã thêm bữa nhậu mới!');
+        showToast(id ? 'Đã cập nhật bữa nhậu!' : 'Đã lưu bữa nhậu!');
       } catch (_) {
         showToast('Lỗi lưu dữ liệu lên Firebase', '❌');
       } finally {
@@ -1861,327 +2223,13 @@
       try {
         const res = await fetch(`${DB_URL}/parties/${id}.json`, { method: 'DELETE' });
         if (!res.ok) throw new Error();
-        parties = parties.filter(p => p.id !== id);
+        parties = parties.filter(item => item.id !== id);
         renderAll();
         showToast('Đã xóa bữa nhậu', '🗑️');
       } catch (_) {
-        showToast('Lỗi khi xóa dữ liệu', '❌');
+        showToast('Lỗi khi xóa bữa nhậu', '❌');
       } finally {
         showLoading(false);
-      }
-    }
-
-    // ==================== NAVIGATION ====================
-    function switchTab(tabName, skipAuthCheck = false) {
-      if (!skipAuthCheck && tabName !== 'overview' && !isLoggedIn) {
-        requireAuth();
-        return;
-      }
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      const panel = document.getElementById(`tab-${tabName}`);
-      const navBtn = document.getElementById(`nav-${tabName}`);
-      if (panel) panel.classList.add('active');
-      if (navBtn) navBtn.classList.add('active');
-    }
-
-    function switchDirTab(subTab) {
-      const isFriends = subTab === 'friends';
-      document.getElementById('subtab-friends-btn').classList.toggle('active', isFriends);
-      document.getElementById('subtab-places-btn').classList.toggle('active', !isFriends);
-      document.getElementById('dir-friends-panel').classList.toggle('hidden', !isFriends);
-      document.getElementById('dir-places-panel').classList.toggle('hidden', isFriends);
-    }
-
-    function changeMonth(delta) {
-      currentMonth.setMonth(currentMonth.getMonth() + delta);
-      renderOverview();
-    }
-
-    function filterHistoryByDate(dateKey) {
-      if (!isLoggedIn) return;
-      selectedDateFilter = dateKey;
-      document.getElementById('search-input').value = '';
-      switchTab('history');
-      renderHistory();
-    }
-
-    function clearDateFilter() {
-      selectedDateFilter = null;
-      renderHistory();
-    }
-
-    // ==================== RENDER ====================
-    function renderAll() {
-      document.getElementById('db-count-badge').textContent = `${parties.length} bữa`;
-      renderOverview();
-      renderHistory();
-      renderDirectory();
-      renderFormSuggestions();
-    }
-
-    function renderOverview() {
-      const y = currentMonth.getFullYear();
-      const m = currentMonth.getMonth();
-      document.getElementById('month-label').textContent = `Tháng ${String(m + 1).padStart(2, '0')}/${y}`;
-
-      const monthParties = parties.filter(p => {
-        if (!p.datetime) return false;
-        const d = new Date(p.datetime);
-        return d.getFullYear() === y && d.getMonth() === m;
-      });
-
-      const totalSpend = monthParties.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-      const totalDrinks = monthParties.reduce((s, p) => s + (Number(p.drinkQty) || 0), 0);
-
-      document.getElementById('stat-total-spend').textContent = formatVND(totalSpend);
-      document.getElementById('stat-party-count').textContent = monthParties.length;
-      document.getElementById('stat-drink-total').textContent = totalDrinks;
-      document.getElementById('budget-limit-display').textContent = formatVND(settings.monthlyBudget);
-
-      const pct = settings.monthlyBudget > 0 ? Math.round((totalSpend / settings.monthlyBudget) * 100) : 0;
-      const fill = document.getElementById('budget-progress');
-      fill.style.width = `${Math.min(100, pct)}%`;
-      fill.className = 'progress-fill' + (pct >= 100 ? ' danger' : pct >= 75 ? ' warn' : '');
-      document.getElementById('budget-status-text').textContent =
-        pct >= 100 ? `⚠️ Vượt hạn mức (${pct}%)` : pct >= 75 ? `⚡ Sắp chạm ngưỡng (${pct}%)` : `${pct}% hạn mức`;
-
-      // Monthly Calendar (T2 -> CN)
-      const dayStats = {};
-      monthParties.forEach(p => {
-        const key = getDateKey(p.datetime);
-        if (!key) return;
-        if (!dayStats[key]) dayStats[key] = { count: 0, total: 0 };
-        dayStats[key].count++;
-        dayStats[key].total += Number(p.amount) || 0;
-      });
-
-      const firstDay = new Date(y, m, 1);
-      const lastDay = new Date(y, m + 1, 0).getDate();
-      const startOffset = (firstDay.getDay() + 6) % 7; // T2 = 0 ... CN = 6
-      const pad = n => String(n).padStart(2, '0');
-      let cells = '';
-
-      for (let i = 0; i < startOffset; i++) {
-        cells += `<div class="cal-cell empty"></div>`;
-      }
-      for (let d = 1; d <= lastDay; d++) {
-        const dateKey = `${y}-${pad(m + 1)}-${pad(d)}`;
-        const st = dayStats[dateKey];
-        if (st) {
-          cells += `
-            <button type="button" class="cal-cell has-data" onclick="filterHistoryByDate('${dateKey}')">
-              <div class="cal-top">
-                <span class="cal-day">${d}</span>
-                <span class="cal-badge">${st.count}</span>
-              </div>
-              <div class="cal-amount">${formatShortMoney(st.total)}</div>
-            </button>
-          `;
-        } else {
-          cells += `
-            <div class="cal-cell">
-              <div class="cal-top"><span class="cal-day">${d}</span></div>
-            </div>
-          `;
-        }
-      }
-      document.getElementById('month-calendar').innerHTML = cells;
-
-      // Top places
-      const placeMap = {};
-      parties.forEach(p => {
-        const name = (p.place || '').trim();
-        if (!name) return;
-        if (!placeMap[name]) placeMap[name] = { count: 0, total: 0 };
-        placeMap[name].count++;
-        placeMap[name].total += Number(p.amount) || 0;
-      });
-      const topPlaces = Object.entries(placeMap).sort((a, b) => b[1].count - a[1].count || b[1].total - a[1].total).slice(0, 5);
-      document.getElementById('top-places-list').innerHTML = topPlaces.length
-        ? topPlaces.map(([name, st], i) => `
-            <div class="rank-item">
-              <div class="rank-left">
-                <div class="rank-num">${i + 1}</div>
-                <div class="rank-info">
-                  <div class="rank-name">${escapeHTML(name)}</div>
-                  <div class="rank-meta">${st.count} lần ghé</div>
-                </div>
-              </div>
-              <div class="rank-val">${formatVND(st.total)}</div>
-            </div>
-          `).join('')
-        : `<div class="empty-state">Chưa có dữ liệu quán ruột</div>`;
-
-      // Top companions
-      const friendMap = {};
-      parties.forEach(p => {
-        if (!p.companions) return;
-        const amount = Number(p.amount) || 0;
-        p.companions.split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
-          const key = name.toLowerCase();
-          if (!friendMap[key]) friendMap[key] = { name, count: 0, total: 0 };
-          friendMap[key].count++;
-          friendMap[key].total += amount;
-        });
-      });
-      const topFriends = Object.values(friendMap)
-        .sort((a, b) => b.count - a.count || b.total - a.total)
-        .slice(0, 5);
-      document.getElementById('top-friends-list').innerHTML = topFriends.length
-        ? topFriends.map((st, i) => `
-            <div class="rank-item">
-              <div class="rank-left">
-                <div class="rank-num">${i + 1}</div>
-                <div class="rank-info">
-                  <div class="rank-name">${escapeHTML(st.name)}</div>
-                  <div class="rank-meta">${st.count} lần đi chung</div>
-                </div>
-              </div>
-              <div class="rank-val">${formatVND(st.total)}</div>
-            </div>
-          `).join('')
-        : `<div class="empty-state">Chưa có dữ liệu chiến hữu</div>`;
-    }
-
-    function renderHistory() {
-      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const banner = document.getElementById('date-filter-banner');
-      if (selectedDateFilter) {
-        const [yy, mm, dd] = selectedDateFilter.split('-');
-        document.getElementById('date-filter-text').textContent = `Đang xem ngày: ${dd}/${mm}/${yy}`;
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-
-      const sorted = [...parties].sort((a, b) => new Date(b.datetime || 0) - new Date(a.datetime || 0));
-      const filtered = sorted.filter(p => {
-        if (selectedDateFilter && getDateKey(p.datetime) !== selectedDateFilter) return false;
-        if (!q) return true;
-        return (
-          (p.place || '').toLowerCase().includes(q) ||
-          (p.occasion || '').toLowerCase().includes(q) ||
-          (p.companions || '').toLowerCase().includes(q)
-        );
-      });
-
-      const container = document.getElementById('history-list');
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state"><div class="empty-icon">🍻</div>Không tìm thấy bữa nhậu nào</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(p => `
-        <article class="party-card" onclick="openDetailModal('${p.id}')">
-          <div class="party-top">
-            <div>
-              <span class="party-tag">${escapeHTML(p.occasion || 'Khác')}</span>
-              <div class="party-place">${escapeHTML(p.place || 'Không rõ quán')}</div>
-            </div>
-            <div class="party-amount">${formatVND(p.amount)}</div>
-          </div>
-          <div class="party-meta">
-            <span>📅 ${escapeHTML(formatDateDisplay(p.datetime))}</span>
-            <span>👥 ${escapeHTML(p.companions || '')}</span>
-          </div>
-          <div class="party-footer">
-            <span>🥴 ${escapeHTML(DRUNK_LABELS[p.drunkLevel] || '1 - Tỉnh táo')}</span>
-            <span>${p.drinkQty ? `${escapeHTML(p.drinkType || 'Bia')} • ${p.drinkQty}` : escapeHTML(p.payment || 'Chia đều (Campuchia)')}</span>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function renderDirectory() {
-      const fStats = {};
-      parties.forEach(p => {
-        if (!p.companions) return;
-        const amount = Number(p.amount) || 0;
-        p.companions.split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
-          const key = name.toLowerCase();
-          if (!fStats[key]) fStats[key] = { count: 0, total: 0 };
-          fStats[key].count++;
-          fStats[key].total += amount;
-        });
-      });
-
-      document.getElementById('friends-count-lbl').textContent = `${friends.length} chiến hữu`;
-      const fList = document.getElementById('friends-dir-list');
-      fList.innerHTML = friends.length === 0
-        ? `<div class="empty-state"><div class="empty-icon">🤝</div>Chưa có chiến hữu nào trong danh bạ</div>`
-        : friends.map(f => {
-            const st = fStats[(f.name || '').trim().toLowerCase()] || { count: 0, total: 0 };
-            return `
-              <div class="dir-card">
-                <div class="dir-info">
-                  <div class="dir-name">${escapeHTML(f.name)}</div>
-                  <div class="dir-meta">
-                    <span>🍻 ${st.count} lần</span>
-                    <span>💰 ${formatVND(st.total)}</span>
-                  </div>
-                  ${f.note ? `<div class="dir-note">${escapeHTML(f.note)}</div>` : ''}
-                </div>
-                <div class="dir-actions">
-                  <button type="button" class="icon-btn" onclick="openFriendModal('${f.id}')" title="Sửa">✏️</button>
-                  <button type="button" class="icon-btn del" onclick="confirmDeleteFriend('${f.id}')" title="Xóa">🗑️</button>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-      const pStats = {};
-      parties.forEach(p => {
-        const name = (p.place || '').trim();
-        if (!name) return;
-        const base = name.replace(/\s*\(.*\)$/, '').trim().toLowerCase();
-        if (!pStats[base]) pStats[base] = { count: 0, total: 0 };
-        pStats[base].count++;
-        pStats[base].total += Number(p.amount) || 0;
-      });
-
-      document.getElementById('places-count-lbl').textContent = `${places.length} quán`;
-      const pList = document.getElementById('places-dir-list');
-      pList.innerHTML = places.length === 0
-        ? `<div class="empty-state"><div class="empty-icon">📍</div>Chưa có quán nào trong danh bạ</div>`
-        : places.map(pl => {
-            const st = pStats[(pl.name || '').trim().toLowerCase()] || { count: 0, total: 0 };
-            return `
-              <div class="dir-card">
-                <div class="dir-info">
-                  <div class="dir-name">${escapeHTML(pl.name)}</div>
-                  <div class="dir-meta">
-                    <span>🏷️ ${escapeHTML(pl.category || 'Khác')}</span>
-                    <span>📍 ${st.count} lần</span>
-                    <span>💰 ${formatVND(st.total)}</span>
-                  </div>
-                  ${pl.address ? `<div class="dir-note">${escapeHTML(pl.address)}</div>` : ''}
-                </div>
-                <div class="dir-actions">
-                  <button type="button" class="icon-btn" onclick="openPlaceModal('${pl.id}')" title="Sửa">✏️</button>
-                  <button type="button" class="icon-btn del" onclick="confirmDeletePlace('${pl.id}')" title="Xóa">🗑️</button>
-                </div>
-              </div>
-            `;
-          }).join('');
-    }
-
-    function renderFormSuggestions() {
-      const fDatalist = document.getElementById('friends-datalist');
-      if (fDatalist) {
-        fDatalist.innerHTML = friends.map(f => `<option value="${escapeHTML(f.name)}"></option>`).join('');
-      }
-
-      const pSelect = document.getElementById('f-place');
-      if (pSelect) {
-        const currentVal = pSelect.value;
-        const options = places.map(pl =>
-          `<option value="${escapeHTML(pl.name)}">${escapeHTML(pl.name)}${pl.category ? ` (${escapeHTML(pl.category)})` : ''}</option>`
-        ).join('');
-        pSelect.innerHTML = options || `<option value="">-- Chưa có quán trong danh bạ --</option>`;
-        if (currentVal && Array.from(pSelect.options).some(o => o.value === currentVal)) {
-          pSelect.value = currentVal;
-        }
       }
     }
 
@@ -2238,7 +2286,7 @@
         closeFriendModal();
         showToast(id ? 'Đã cập nhật chiến hữu!' : 'Đã thêm chiến hữu!');
       } catch (_) {
-        showToast('Lỗi lưu chiến hữu', '❌');
+        showToast('Lỗi lưu thông tin chiến hữu', '❌');
       } finally {
         showLoading(false);
       }
