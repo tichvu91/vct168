@@ -129,7 +129,6 @@
     .status-badge.guest {
       background: rgba(148, 163, 184, 0.12);
       color: var(--text-muted);
-      border-color: var(--border);
     }
 
     .status-badge.admin {
@@ -138,6 +137,7 @@
       border-color: rgba(16, 185, 129, 0.4);
     }
 
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -150,7 +150,7 @@
       font-weight: 700;
       padding: 9px 14px;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     .btn:active {
@@ -218,6 +218,10 @@
     .app-main {
       flex: 1;
       padding: 16px 16px 104px;
+    }
+
+    .app-main.guest-mode {
+      padding-bottom: 28px;
     }
 
     .tab-panel {
@@ -303,8 +307,6 @@
       border-radius: var(--radius);
       padding: 18px;
       margin-bottom: 14px;
-      position: relative;
-      overflow: hidden;
     }
 
     .hero-label {
@@ -336,7 +338,7 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, #10b981, #34d399);
-      transition: width 0.35s ease, background 0.3s ease;
+      transition: width 0.35s ease;
     }
 
     .progress-fill.warn {
@@ -391,57 +393,106 @@
       margin-top: 2px;
     }
 
-    /* Weekday Bar Chart */
-    .weekday-chart {
+    /* Monthly Calendar Grid */
+    .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      align-items: end;
-      height: 120px;
-      padding-top: 12px;
-    }
-
-    .bar-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: 100%;
-      gap: 6px;
-    }
-
-    .bar-count {
+      gap: 4px;
+      margin-bottom: 6px;
+      text-align: center;
       font-size: 11px;
       font-weight: 700;
       color: var(--text-muted);
     }
 
-    .bar-count.has-val {
-      color: var(--amber-light);
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
     }
 
-    .bar-rect {
-      width: 100%;
-      max-width: 28px;
-      min-height: 6px;
-      border-radius: 6px 6px 2px 2px;
-      background: #273549;
-      transition: height 0.3s ease;
+    .cal-cell {
+      min-height: 54px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      padding: 4px 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
     }
 
-    .bar-rect.active {
-      background: rgba(245, 158, 11, 0.55);
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
     }
 
-    .bar-rect.peak {
-      background: linear-gradient(180deg, #fbbf24, #ea580c);
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+    .cal-cell.has-data {
+      background: var(--amber-dim);
+      border-color: rgba(245, 158, 11, 0.55);
+      cursor: pointer;
+      transition: transform 0.12s ease;
     }
 
-    .bar-label {
+    .cal-cell.has-data:active {
+      transform: scale(0.95);
+    }
+
+    .cal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .cal-day {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .cal-cell.has-data .cal-day {
+      color: var(--text);
+    }
+
+    .cal-badge {
+      font-size: 9px;
+      font-weight: 800;
+      color: #0b1220;
+      background: var(--amber-light);
+      padding: 1px 4px;
+      border-radius: 999px;
+      line-height: 1.1;
+    }
+
+    .cal-amount {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--amber-light);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    /* Date Filter Banner */
+    .filter-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--amber-light);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
     /* Ranking List */
@@ -514,8 +565,9 @@
       margin-bottom: 14px;
     }
 
-    .search-wrap input {
-      padding-left: 38px;
+    .search-wrap input,
+    #search-input {
+      padding-left: 40px !important;
     }
 
     .search-icon {
@@ -602,140 +654,7 @@
       color: var(--text-muted);
     }
 
-    /* Form Controls */
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="number"],
-    input[type="datetime-local"],
-    select,
-    textarea {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-      padding: 10px 12px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--amber);
-    }
-
-    input:disabled, select:disabled, textarea:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 70px;
-    }
-
-    .input-group {
-      display: flex;
-      gap: 8px;
-    }
-
-    .input-group input {
-      flex: 1;
-    }
-
-    .password-wrap {
-      position: relative;
-    }
-
-    .password-wrap input {
-      padding-right: 44px;
-    }
-
-    .password-toggle {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 16px;
-      padding: 4px;
-    }
-
-    /* Collapsible Extra Section */
-    .collapsible-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px dashed rgba(245, 158, 11, 0.4);
-      border-radius: var(--radius-sm);
-      color: var(--amber-light);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 11px 14px;
-      cursor: pointer;
-      margin: 10px 0 12px;
-    }
-
-    .extra-fields {
-      padding-top: 4px;
-    }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--text-muted);
-      font-size: 13px;
-    }
-
-    .empty-state .empty-icon {
-      font-size: 32px;
-      margin-bottom: 8px;
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      z-index: 30;
-    }
-
-    /* Sub-tabs & Quick-pick Chips */
+    /* Directory Sub-tabs & Cards */
     .sub-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -757,39 +676,11 @@
       padding: 9px 10px;
       border-radius: 10px;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .sub-tab-btn.active {
       background: var(--amber-dim);
       color: var(--amber-light);
-    }
-
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .chip-btn {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .chip-btn:hover,
-    .chip-btn:active {
-      border-color: var(--amber);
-      color: var(--amber-light);
-      background: var(--amber-dim);
     }
 
     .dir-card {
@@ -855,8 +746,130 @@
       background: var(--red-dim);
     }
 
-    .app-main.guest-mode {
-      padding-bottom: 28px;
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--amber);
+    }
+
+    input:disabled, select:disabled, textarea:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group input {
+      flex: 1;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 44px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+    }
+
+    .collapsible-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius-sm);
+      color: var(--amber-light);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 14px;
+      cursor: pointer;
+      margin: 8px 0 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
     }
 
     .nav-btn {
@@ -873,7 +886,6 @@
       font-family: inherit;
       font-size: 11px;
       font-weight: 600;
-      transition: color 0.15s ease, background-color 0.15s ease;
     }
 
     .nav-btn .nav-icon {
@@ -905,7 +917,6 @@
       box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
       cursor: pointer;
       z-index: 35;
-      transition: transform 0.15s ease;
     }
 
     .fab:active {
@@ -923,23 +934,18 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 12px;
-      animation: fadeBackdrop 0.18s ease;
+      padding: 20px 14px;
     }
 
     .modal-backdrop.center {
       align-items: center;
     }
 
-    @keyframes fadeBackdrop {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
     .modal-sheet {
       width: 100%;
       max-width: 460px;
-      max-height: 90vh;
+      max-height: 82vh;
+      max-height: 82dvh;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -947,7 +953,6 @@
       flex-direction: column;
       overflow: hidden;
       box-shadow: var(--shadow);
-      animation: slideUp 0.2s ease;
     }
 
     .modal-dialog {
@@ -958,16 +963,10 @@
       border-radius: 22px;
       padding: 20px;
       box-shadow: var(--shadow);
-      animation: slideUp 0.2s ease;
-    }
-
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(16px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .modal-header {
-      padding: 16px 18px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -996,13 +995,17 @@
     }
 
     .modal-body {
-      padding: 16px 18px;
+      padding: 12px 16px;
       overflow-y: auto;
       flex: 1;
     }
 
+    #form-modal .form-group {
+      margin-bottom: 10px;
+    }
+
     .modal-footer {
-      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--border);
       background: rgba(15, 23, 42, 0.7);
       display: flex;
@@ -1043,7 +1046,7 @@
       margin-bottom: 10px;
     }
 
-    /* Toast */
+    /* Toast & Loading */
     .toast {
       position: fixed;
       top: 72px;
@@ -1058,16 +1061,12 @@
       font-size: 13px;
       font-weight: 600;
       box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      gap: 8px;
       white-space: nowrap;
       max-width: calc(100vw - 32px);
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Loading Spinner */
     .loading-bar {
       position: fixed;
       top: 0;
@@ -1095,7 +1094,6 @@
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 6px;
-      text-align: center;
     }
   </style>
 </head>
@@ -1115,12 +1113,12 @@
       </div>
       <div class="header-actions">
         <span id="status-badge" class="status-badge guest">Chỉ xem</span>
-        <button id="btn-auth" class="btn btn-sm btn-amber-outline" onclick="handleAuthClick()">Đăng nhập</button>
+        <button id="btn-auth" type="button" class="btn btn-sm btn-amber-outline">Đăng nhập</button>
       </div>
     </header>
 
     <!-- MAIN CONTENT -->
-    <main class="app-main">
+    <main id="app-main" class="app-main guest-mode">
       <!-- TAB 1: TỔNG QUAN -->
       <section id="tab-overview" class="tab-panel active">
         <div class="month-bar">
@@ -1156,10 +1154,13 @@
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📊 Tần suất theo thứ</div>
-            <div class="card-sub">Tháng này</div>
+            <div class="card-title">📅 Lịch nhậu trong tháng</div>
+            <div class="card-sub">Nhấn ngày có dữ liệu</div>
           </div>
-          <div id="weekday-chart" class="weekday-chart"></div>
+          <div class="cal-weekdays">
+            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+          </div>
+          <div id="month-calendar" class="cal-grid"></div>
         </div>
 
         <div class="card">
@@ -1173,46 +1174,13 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">🤝 Top chiến hữu</div>
-            <div class="card-sub">Gặp nhiều nhất</div>
+            <div class="card-sub">Số lần &amp; Tổng chi</div>
           </div>
           <div id="top-friends-list" class="rank-list"></div>
         </div>
       </section>
 
-      <!-- TAB 2: LỊCH SỬ -->
-      <section id="tab-history" class="tab-panel">
-        <div class="search-wrap">
-          <span class="search-icon">🔍</span>
-          <input id="search-input" type="text" placeholder="Tìm theo quán, dịp, chiến hữu..." oninput="renderHistory()" />
-        </div>
-        <div id="history-list" class="party-list"></div>
-      </section>
-
-      <!-- TAB 3: DANH BẠ (CHỈ ADMIN) -->
-      <section id="tab-directory" class="tab-panel">
-        <div class="sub-tabs">
-          <button id="subtab-friends-btn" type="button" class="sub-tab-btn active" onclick="switchDirTab('friends')">🤝 Chiến hữu</button>
-          <button id="subtab-places-btn" type="button" class="sub-tab-btn" onclick="switchDirTab('places')">📍 Quán nhậu</button>
-        </div>
-
-        <div id="dir-friends-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <span id="friends-count-lbl" class="card-sub">0 chiến hữu</span>
-            <button type="button" class="btn btn-sm btn-amber" onclick="openFriendModal()">+ Thêm chiến hữu</button>
-          </div>
-          <div id="friends-dir-list" class="stack-gap"></div>
-        </div>
-
-        <div id="dir-places-panel" class="hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <span id="places-count-lbl" class="card-sub">0 quán</span>
-            <button type="button" class="btn btn-sm btn-amber" onclick="openPlaceModal()">+ Thêm quán</button>
-          </div>
-          <div id="places-dir-list" class="stack-gap"></div>
-        </div>
-      </section>
-
-      <!-- TAB 4: CÀI ĐẶT -->
+      <!-- TAB 4: CÀI ĐẶT (ADMIN) -->
       <section id="tab-settings" class="tab-panel">
         <div class="card">
           <div class="card-header">
@@ -1221,9 +1189,9 @@
           </div>
           <div class="input-group">
             <input id="setting-budget" type="text" inputmode="numeric" placeholder="2,000,000" oninput="formatCurrencyInput(this)" />
-            <button id="btn-save-budget" class="btn btn-amber" onclick="saveBudgetSetting()">Lưu</button>
+            <button id="btn-save-budget" type="button" class="btn btn-amber" onclick="saveBudgetSetting()">Lưu</button>
           </div>
-          <p class="helper-text" style="text-align:left;">Cảnh báo vàng khi đạt 75% và đỏ khi vượt hạn mức tháng.</p>
+          <p class="helper-text">Cảnh báo vàng khi đạt 75% và đỏ khi vượt hạn mức tháng.</p>
         </div>
 
         <div id="admin-password-card" class="card hidden">
@@ -1239,7 +1207,7 @@
             <label for="confirm-admin-pass">Nhập lại mật khẩu mới</label>
             <input id="confirm-admin-pass" type="password" placeholder="Xác nhận mật khẩu..." />
           </div>
-          <button class="btn btn-green btn-block" onclick="changeAdminPassword()">Cập nhật mật khẩu</button>
+          <button type="button" class="btn btn-green btn-block" onclick="changeAdminPassword()">Cập nhật mật khẩu</button>
         </div>
 
         <div class="card">
@@ -1248,31 +1216,31 @@
             <span id="db-count-badge" class="card-sub">0 bữa</span>
           </div>
           <div class="stack-gap">
-            <button class="btn btn-sky btn-block" onclick="exportDataJSON()">📥 Xuất dữ liệu sao lưu (JSON)</button>
-            <button id="btn-seed-sample" class="btn btn-amber-outline btn-block hidden" onclick="seedSampleData()">✨ Tạo dữ liệu mẫu (khi trống)</button>
+            <button type="button" class="btn btn-sky btn-block" onclick="exportDataJSON()">📥 Xuất dữ liệu sao lưu (JSON)</button>
+            <button id="btn-seed-sample" type="button" class="btn btn-amber-outline btn-block hidden" onclick="seedSampleData()">✨ Tạo dữ liệu mẫu (khi trống)</button>
           </div>
         </div>
       </section>
     </main>
 
     <!-- FLOATING ACTION BUTTON -->
-    <button id="fab-add" class="fab hidden" onclick="openFormModal()" title="Thêm bữa nhậu" aria-label="Thêm bữa nhậu">+</button>
+    <button id="fab-add" type="button" class="fab hidden" onclick="openFormModal()" title="Thêm bữa nhậu" aria-label="Thêm bữa nhậu">+</button>
 
     <!-- BOTTOM NAVIGATION -->
     <nav id="bottom-nav" class="bottom-nav hidden">
-      <button id="nav-overview" class="nav-btn active" onclick="switchTab('overview')">
+      <button id="nav-overview" type="button" class="nav-btn active" onclick="switchTab('overview')">
         <span class="nav-icon">📊</span>
         <span>Tổng quan</span>
       </button>
-      <button id="nav-history" class="nav-btn" onclick="switchTab('history')">
+      <button id="nav-history" type="button" class="nav-btn" onclick="switchTab('history')">
         <span class="nav-icon">📜</span>
         <span>Lịch sử</span>
       </button>
-      <button id="nav-directory" class="nav-btn" onclick="switchTab('directory')">
+      <button id="nav-directory" type="button" class="nav-btn" onclick="switchTab('directory')">
         <span class="nav-icon">📒</span>
         <span>Danh bạ</span>
       </button>
-      <button id="nav-settings" class="nav-btn" onclick="switchTab('settings')">
+      <button id="nav-settings" type="button" class="nav-btn" onclick="switchTab('settings')">
         <span class="nav-icon">⚙️</span>
         <span>Cài đặt</span>
       </button>
@@ -1298,6 +1266,7 @@
           <label for="f-occasion">Tiệc gì / Dịp gì *</label>
           <select id="f-occasion" required>
             <option value="Gặp bạn cũ">Gặp bạn cũ</option>
+            <option value="Họp mặt">Họp mặt</option>
             <option value="Liên hoan team">Liên hoan team</option>
             <option value="Xả stress">Xả stress</option>
             <option value="Sinh nhật">Sinh nhật</option>
@@ -1311,26 +1280,18 @@
           <label for="f-companions">Với ai * (ngăn cách bằng dấu phẩy)</label>
           <input id="f-companions" type="text" required list="friends-datalist" placeholder="VD: Anh Hùng, Minh, Nhóm công ty" />
           <datalist id="friends-datalist"></datalist>
-          <div id="friend-chips" class="chip-wrap"></div>
         </div>
 
         <div class="form-group">
           <label for="f-place">Địa điểm / Tên quán *</label>
-          <select id="f-place" required onchange="toggleCasualPlaceField()">
-            <option value="__casual__">Quán vãng lai</option>
+          <select id="f-place" required>
+            <option value="">-- Chọn quán --</option>
           </select>
         </div>
 
-        <div id="casual-place-wrap" class="form-group hidden">
-          <label for="f-casual-note">Ghi chú quán vãng lai</label>
-          <input id="f-casual-note" type="text" placeholder="Nhập tên quán hoặc ghi chú..." />
-        </div>
-
         <div class="form-group">
-          <label for="f-place">Địa điểm / Tên quán *</label>
-          <input id="f-place" type="text" required list="places-datalist" placeholder="VD: Lẩu Thái 123, Quán Bia Hơi" />
-          <datalist id="places-datalist"></datalist>
-          <div id="place-chips" class="chip-wrap"></div>
+          <label for="f-place-detail">Chi tiết (không bắt buộc)</label>
+          <input id="f-place-detail" type="text" placeholder="VD: Chi nhánh, số phòng, ghi chú quán..." />
         </div>
 
         <div class="form-group">
@@ -1343,7 +1304,7 @@
           <span id="extra-arrow">▼</span>
         </button>
 
-        <div id="extra-fields" class="extra-fields hidden">
+        <div id="extra-fields" class="hidden">
           <div class="form-row">
             <div class="form-group">
               <label for="f-payment">Hình thức thanh toán</label>
@@ -1574,14 +1535,12 @@
     let authConfig = { username: 'admin', password: '123456' };
     let isLoggedIn = localStorage.getItem('so_nhau_logged_in') === 'true';
     let currentMonth = new Date();
+    let selectedDateFilter = null;
     let toastTimer = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       const btnAuth = document.getElementById('btn-auth');
-      if (btnAuth) {
-        btnAuth.onclick = null;
-        btnAuth.addEventListener('click', handleAuthClick);
-      }
+      if (btnAuth) btnAuth.addEventListener('click', handleAuthClick);
       updateAuthUI();
       loadAllData();
     });
@@ -1608,8 +1567,15 @@
     }
 
     function formatVND(num) {
+      return (Number(num) || 0).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function formatShortMoney(num) {
       const n = Number(num) || 0;
-      return n.toLocaleString('vi-VN') + ' ₫';
+      if (n <= 0) return '0đ';
+      if (n >= 1000000) return `${(n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1)}tr`;
+      if (n >= 1000) return `${Math.round(n / 1000)}k`;
+      return `${n}đ`;
     }
 
     function formatCurrencyInput(input) {
@@ -1627,6 +1593,14 @@
       return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
     }
 
+    function getDateKey(datetimeStr) {
+      if (!datetimeStr) return '';
+      const d = new Date(datetimeStr);
+      if (isNaN(d)) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
     function formatDateDisplay(datetimeStr) {
       if (!datetimeStr) return '';
       const d = new Date(datetimeStr);
@@ -1641,7 +1615,7 @@
       const btnAuth = document.getElementById('btn-auth');
       const fab = document.getElementById('fab-add');
       const bottomNav = document.getElementById('bottom-nav');
-      const appMain = document.querySelector('.app-main');
+      const appMain = document.getElementById('app-main');
       const budgetInput = document.getElementById('setting-budget');
       const btnSaveBudget = document.getElementById('btn-save-budget');
       const budgetLock = document.getElementById('budget-lock-label');
@@ -1674,6 +1648,7 @@
         budgetLock.textContent = '🔒 Chỉ Admin';
         passCard.classList.add('hidden');
         btnSeed.classList.add('hidden');
+        selectedDateFilter = null;
         switchTab('overview', true);
       }
     }
@@ -1772,7 +1747,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username: authConfig.username, password: p1 })
         });
-        if (!res.ok) throw new Error('Lỗi mạng');
+        if (!res.ok) throw new Error();
         authConfig.password = p1;
         document.getElementById('new-admin-pass').value = '';
         document.getElementById('confirm-admin-pass').value = '';
@@ -1814,23 +1789,9 @@
         }
         document.getElementById('setting-budget').value = settings.monthlyBudget.toLocaleString('en-US');
 
-        if (pData && typeof pData === 'object') {
-          parties = Object.keys(pData).map(id => ({ id, ...pData[id] }));
-        } else {
-          parties = [];
-        }
-
-        if (fData && typeof fData === 'object') {
-          friends = Object.keys(fData).map(id => ({ id, ...fData[id] }));
-        } else {
-          friends = [];
-        }
-
-        if (plData && typeof plData === 'object') {
-          places = Object.keys(plData).map(id => ({ id, ...plData[id] }));
-        } else {
-          places = [];
-        }
+        parties = (pData && typeof pData === 'object') ? Object.keys(pData).map(id => ({ id, ...pData[id] })) : [];
+        friends = (fData && typeof fData === 'object') ? Object.keys(fData).map(id => ({ id, ...fData[id] })) : [];
+        places = (plData && typeof plData === 'object') ? Object.keys(plData).map(id => ({ id, ...plData[id] })) : [];
 
         renderAll();
       } catch (_) {
@@ -1870,14 +1831,21 @@
       showLoading(true);
       try {
         const url = id ? `${DB_URL}/parties/${id}.json` : `${DB_URL}/parties.json`;
-        const method = id ? 'PUT' : 'POST';
         const res = await fetch(url, {
-          method,
+          method: id ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error();
-        await loadAllData();
+        const data = await res.json();
+        if (id) {
+          const idx = parties.findIndex(p => p.id === id);
+          if (idx !== -1) parties[idx] = { id, ...payload };
+        } else {
+          const newId = (data && data.name) ? data.name : `p_${Date.now()}`;
+          parties.push({ id: newId, ...payload });
+        }
+        renderAll();
         closeFormModal();
         showToast(id ? 'Đã cập nhật bữa nhậu!' : 'Đã thêm bữa nhậu mới!');
       } catch (_) {
@@ -1930,6 +1898,19 @@
       renderOverview();
     }
 
+    function filterHistoryByDate(dateKey) {
+      if (!isLoggedIn) return;
+      selectedDateFilter = dateKey;
+      document.getElementById('search-input').value = '';
+      switchTab('history');
+      renderHistory();
+    }
+
+    function clearDateFilter() {
+      selectedDateFilter = null;
+      renderHistory();
+    }
+
     // ==================== RENDER ====================
     function renderAll() {
       document.getElementById('db-count-badge').textContent = `${parties.length} bữa`;
@@ -1939,8 +1920,180 @@
       renderFormSuggestions();
     }
 
+    function renderOverview() {
+      const y = currentMonth.getFullYear();
+      const m = currentMonth.getMonth();
+      document.getElementById('month-label').textContent = `Tháng ${String(m + 1).padStart(2, '0')}/${y}`;
+
+      const monthParties = parties.filter(p => {
+        if (!p.datetime) return false;
+        const d = new Date(p.datetime);
+        return d.getFullYear() === y && d.getMonth() === m;
+      });
+
+      const totalSpend = monthParties.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const totalDrinks = monthParties.reduce((s, p) => s + (Number(p.drinkQty) || 0), 0);
+
+      document.getElementById('stat-total-spend').textContent = formatVND(totalSpend);
+      document.getElementById('stat-party-count').textContent = monthParties.length;
+      document.getElementById('stat-drink-total').textContent = totalDrinks;
+      document.getElementById('budget-limit-display').textContent = formatVND(settings.monthlyBudget);
+
+      const pct = settings.monthlyBudget > 0 ? Math.round((totalSpend / settings.monthlyBudget) * 100) : 0;
+      const fill = document.getElementById('budget-progress');
+      fill.style.width = `${Math.min(100, pct)}%`;
+      fill.className = 'progress-fill' + (pct >= 100 ? ' danger' : pct >= 75 ? ' warn' : '');
+      document.getElementById('budget-status-text').textContent =
+        pct >= 100 ? `⚠️ Vượt hạn mức (${pct}%)` : pct >= 75 ? `⚡ Sắp chạm ngưỡng (${pct}%)` : `${pct}% hạn mức`;
+
+      // Monthly Calendar (T2 -> CN)
+      const dayStats = {};
+      monthParties.forEach(p => {
+        const key = getDateKey(p.datetime);
+        if (!key) return;
+        if (!dayStats[key]) dayStats[key] = { count: 0, total: 0 };
+        dayStats[key].count++;
+        dayStats[key].total += Number(p.amount) || 0;
+      });
+
+      const firstDay = new Date(y, m, 1);
+      const lastDay = new Date(y, m + 1, 0).getDate();
+      const startOffset = (firstDay.getDay() + 6) % 7; // T2 = 0 ... CN = 6
+      const pad = n => String(n).padStart(2, '0');
+      let cells = '';
+
+      for (let i = 0; i < startOffset; i++) {
+        cells += `<div class="cal-cell empty"></div>`;
+      }
+      for (let d = 1; d <= lastDay; d++) {
+        const dateKey = `${y}-${pad(m + 1)}-${pad(d)}`;
+        const st = dayStats[dateKey];
+        if (st) {
+          cells += `
+            <button type="button" class="cal-cell has-data" onclick="filterHistoryByDate('${dateKey}')">
+              <div class="cal-top">
+                <span class="cal-day">${d}</span>
+                <span class="cal-badge">${st.count}</span>
+              </div>
+              <div class="cal-amount">${formatShortMoney(st.total)}</div>
+            </button>
+          `;
+        } else {
+          cells += `
+            <div class="cal-cell">
+              <div class="cal-top"><span class="cal-day">${d}</span></div>
+            </div>
+          `;
+        }
+      }
+      document.getElementById('month-calendar').innerHTML = cells;
+
+      // Top places
+      const placeMap = {};
+      parties.forEach(p => {
+        const name = (p.place || '').trim();
+        if (!name) return;
+        if (!placeMap[name]) placeMap[name] = { count: 0, total: 0 };
+        placeMap[name].count++;
+        placeMap[name].total += Number(p.amount) || 0;
+      });
+      const topPlaces = Object.entries(placeMap).sort((a, b) => b[1].count - a[1].count || b[1].total - a[1].total).slice(0, 5);
+      document.getElementById('top-places-list').innerHTML = topPlaces.length
+        ? topPlaces.map(([name, st], i) => `
+            <div class="rank-item">
+              <div class="rank-left">
+                <div class="rank-num">${i + 1}</div>
+                <div class="rank-info">
+                  <div class="rank-name">${escapeHTML(name)}</div>
+                  <div class="rank-meta">${st.count} lần ghé</div>
+                </div>
+              </div>
+              <div class="rank-val">${formatVND(st.total)}</div>
+            </div>
+          `).join('')
+        : `<div class="empty-state">Chưa có dữ liệu quán ruột</div>`;
+
+      // Top companions
+      const friendMap = {};
+      parties.forEach(p => {
+        if (!p.companions) return;
+        const amount = Number(p.amount) || 0;
+        p.companions.split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
+          const key = name.toLowerCase();
+          if (!friendMap[key]) friendMap[key] = { name, count: 0, total: 0 };
+          friendMap[key].count++;
+          friendMap[key].total += amount;
+        });
+      });
+      const topFriends = Object.values(friendMap)
+        .sort((a, b) => b.count - a.count || b.total - a.total)
+        .slice(0, 5);
+      document.getElementById('top-friends-list').innerHTML = topFriends.length
+        ? topFriends.map((st, i) => `
+            <div class="rank-item">
+              <div class="rank-left">
+                <div class="rank-num">${i + 1}</div>
+                <div class="rank-info">
+                  <div class="rank-name">${escapeHTML(st.name)}</div>
+                  <div class="rank-meta">${st.count} lần đi chung</div>
+                </div>
+              </div>
+              <div class="rank-val">${formatVND(st.total)}</div>
+            </div>
+          `).join('')
+        : `<div class="empty-state">Chưa có dữ liệu chiến hữu</div>`;
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const banner = document.getElementById('date-filter-banner');
+      if (selectedDateFilter) {
+        const [yy, mm, dd] = selectedDateFilter.split('-');
+        document.getElementById('date-filter-text').textContent = `Đang xem ngày: ${dd}/${mm}/${yy}`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const sorted = [...parties].sort((a, b) => new Date(b.datetime || 0) - new Date(a.datetime || 0));
+      const filtered = sorted.filter(p => {
+        if (selectedDateFilter && getDateKey(p.datetime) !== selectedDateFilter) return false;
+        if (!q) return true;
+        return (
+          (p.place || '').toLowerCase().includes(q) ||
+          (p.occasion || '').toLowerCase().includes(q) ||
+          (p.companions || '').toLowerCase().includes(q)
+        );
+      });
+
+      const container = document.getElementById('history-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">🍻</div>Không tìm thấy bữa nhậu nào</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => `
+        <article class="party-card" onclick="openDetailModal('${p.id}')">
+          <div class="party-top">
+            <div>
+              <span class="party-tag">${escapeHTML(p.occasion || 'Khác')}</span>
+              <div class="party-place">${escapeHTML(p.place || 'Không rõ quán')}</div>
+            </div>
+            <div class="party-amount">${formatVND(p.amount)}</div>
+          </div>
+          <div class="party-meta">
+            <span>📅 ${escapeHTML(formatDateDisplay(p.datetime))}</span>
+            <span>👥 ${escapeHTML(p.companions || '')}</span>
+          </div>
+          <div class="party-footer">
+            <span>🥴 ${escapeHTML(DRUNK_LABELS[p.drunkLevel] || '1 - Tỉnh táo')}</span>
+            <span>${p.drinkQty ? `${escapeHTML(p.drinkType || 'Bia')} • ${p.drinkQty}` : escapeHTML(p.payment || 'Chia đều (Campuchia)')}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
     function renderDirectory() {
-      // Thống kê chiến hữu từ parties
       const fStats = {};
       parties.forEach(p => {
         if (!p.companions) return;
@@ -1955,71 +2108,62 @@
 
       document.getElementById('friends-count-lbl').textContent = `${friends.length} chiến hữu`;
       const fList = document.getElementById('friends-dir-list');
-      if (friends.length === 0) {
-        fList.innerHTML = `<div class="empty-state"><div class="empty-icon">🤝</div>Chưa có chiến hữu nào trong danh bạ</div>`;
-      } else {
-        fList.innerHTML = friends.map(f => {
-          const st = fStats[(f.name || '').trim().toLowerCase()] || { count: 0, total: 0 };
-          return `
-            <div class="dir-card">
-              <div class="dir-info">
-                <div class="dir-name">${escapeHTML(f.name)}</div>
-                <div class="dir-meta">
-                  <span>🍻 ${st.count} lần</span>
-                  <span>💰 ${formatVND(st.total)}</span>
+      fList.innerHTML = friends.length === 0
+        ? `<div class="empty-state"><div class="empty-icon">🤝</div>Chưa có chiến hữu nào trong danh bạ</div>`
+        : friends.map(f => {
+            const st = fStats[(f.name || '').trim().toLowerCase()] || { count: 0, total: 0 };
+            return `
+              <div class="dir-card">
+                <div class="dir-info">
+                  <div class="dir-name">${escapeHTML(f.name)}</div>
+                  <div class="dir-meta">
+                    <span>🍻 ${st.count} lần</span>
+                    <span>💰 ${formatVND(st.total)}</span>
+                  </div>
+                  ${f.note ? `<div class="dir-note">${escapeHTML(f.note)}</div>` : ''}
                 </div>
-                ${f.note ? `<div class="dir-note">${escapeHTML(f.note)}</div>` : ''}
+                <div class="dir-actions">
+                  <button type="button" class="icon-btn" onclick="openFriendModal('${f.id}')" title="Sửa">✏️</button>
+                  <button type="button" class="icon-btn del" onclick="confirmDeleteFriend('${f.id}')" title="Xóa">🗑️</button>
+                </div>
               </div>
-              <div class="dir-actions">
-                <button type="button" class="icon-btn" onclick="openFriendModal('${f.id}')" title="Sửa">✏️</button>
-                <button type="button" class="icon-btn del" onclick="confirmDeleteFriend('${f.id}')" title="Xóa">🗑️</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
+            `;
+          }).join('');
 
-      // Thống kê quán từ parties
       const pStats = {};
       parties.forEach(p => {
         const name = (p.place || '').trim();
         if (!name) return;
-        const key = name.toLowerCase();
-        if (!pStats[key]) pStats[key] = { count: 0, ratingSum: 0, ratingCount: 0 };
-        pStats[key].count++;
-        if (p.rating) {
-          pStats[key].ratingSum += Number(p.rating);
-          pStats[key].ratingCount++;
-        }
+        const base = name.replace(/\s*\(.*\)$/, '').trim().toLowerCase();
+        if (!pStats[base]) pStats[base] = { count: 0, total: 0 };
+        pStats[base].count++;
+        pStats[base].total += Number(p.amount) || 0;
       });
 
       document.getElementById('places-count-lbl').textContent = `${places.length} quán`;
       const pList = document.getElementById('places-dir-list');
-      if (places.length === 0) {
-        pList.innerHTML = `<div class="empty-state"><div class="empty-icon">📍</div>Chưa có quán nào trong danh bạ</div>`;
-      } else {
-        pList.innerHTML = places.map(pl => {
-          const st = pStats[(pl.name || '').trim().toLowerCase()] || { count: 0, ratingSum: 0, ratingCount: 0 };
-          const avg = st.ratingCount > 0 ? (st.ratingSum / st.ratingCount).toFixed(1) : '—';
-          return `
-            <div class="dir-card">
-              <div class="dir-info">
-                <div class="dir-name">${escapeHTML(pl.name)}</div>
-                <div class="dir-meta">
-                  <span>🏷️ ${escapeHTML(pl.category || 'Khác')}</span>
-                  <span>📍 ${st.count} lần</span>
-                  <span>⭐ ${avg}</span>
+      pList.innerHTML = places.length === 0
+        ? `<div class="empty-state"><div class="empty-icon">📍</div>Chưa có quán nào trong danh bạ</div>`
+        : places.map(pl => {
+            const st = pStats[(pl.name || '').trim().toLowerCase()] || { count: 0, total: 0 };
+            return `
+              <div class="dir-card">
+                <div class="dir-info">
+                  <div class="dir-name">${escapeHTML(pl.name)}</div>
+                  <div class="dir-meta">
+                    <span>🏷️ ${escapeHTML(pl.category || 'Khác')}</span>
+                    <span>📍 ${st.count} lần</span>
+                    <span>💰 ${formatVND(st.total)}</span>
+                  </div>
+                  ${pl.address ? `<div class="dir-note">${escapeHTML(pl.address)}</div>` : ''}
                 </div>
-                ${pl.address ? `<div class="dir-note">${escapeHTML(pl.address)}</div>` : ''}
+                <div class="dir-actions">
+                  <button type="button" class="icon-btn" onclick="openPlaceModal('${pl.id}')" title="Sửa">✏️</button>
+                  <button type="button" class="icon-btn del" onclick="confirmDeletePlace('${pl.id}')" title="Xóa">🗑️</button>
+                </div>
               </div>
-              <div class="dir-actions">
-                <button type="button" class="icon-btn" onclick="openPlaceModal('${pl.id}')" title="Sửa">✏️</button>
-                <button type="button" class="icon-btn del" onclick="confirmDeletePlace('${pl.id}')" title="Xóa">🗑️</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
+            `;
+          }).join('');
     }
 
     function renderFormSuggestions() {
@@ -2028,48 +2172,16 @@
         fDatalist.innerHTML = friends.map(f => `<option value="${escapeHTML(f.name)}"></option>`).join('');
       }
 
-      const fChips = document.getElementById('friend-chips');
-      if (fChips) {
-        fChips.innerHTML = friends.slice(0, 12).map(f =>
-          `<button type="button" class="chip-btn" onclick="addFriendChip('${escapeHTML(f.name).replace(/'/g, "\\'")}')">+ ${escapeHTML(f.name)}</button>`
-        ).join('');
-      }
-
       const pSelect = document.getElementById('f-place');
       if (pSelect) {
         const currentVal = pSelect.value;
         const options = places.map(pl =>
           `<option value="${escapeHTML(pl.name)}">${escapeHTML(pl.name)}${pl.category ? ` (${escapeHTML(pl.category)})` : ''}</option>`
         ).join('');
-        pSelect.innerHTML = options + `<option value="__casual__">Quán vãng lai</option>`;
+        pSelect.innerHTML = options || `<option value="">-- Chưa có quán trong danh bạ --</option>`;
         if (currentVal && Array.from(pSelect.options).some(o => o.value === currentVal)) {
           pSelect.value = currentVal;
         }
-        toggleCasualPlaceField();
-      }
-    }
-
-    function toggleCasualPlaceField() {
-      const pSelect = document.getElementById('f-place');
-      const wrap = document.getElementById('casual-place-wrap');
-      if (!pSelect || !wrap) return;
-      wrap.classList.toggle('hidden', pSelect.value !== '__casual__');
-    }
-
-    function formatPlaceDisplay(p) {
-      if (!p) return 'Không rõ quán';
-      const base = (p.location || p.place || '').trim();
-      const note = (p.casualPlaceNote || '').trim();
-      if (base === 'Quán vãng lai' && note) return `Quán vãng lai (${note})`;
-      return base || 'Không rõ quán';
-    }
-
-    function addFriendChip(name) {
-      const input = document.getElementById('f-companions');
-      const current = input.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!current.some(item => item.toLowerCase() === name.toLowerCase())) {
-        current.push(name);
-        input.value = current.join(', ');
       }
     }
 
@@ -2118,13 +2230,11 @@
         if (id) {
           const idx = friends.findIndex(item => item.id === id);
           if (idx !== -1) friends[idx] = { id, ...payload };
-          else friends.push({ id, ...payload });
         } else {
           const newId = (data && data.name) ? data.name : `fr_${Date.now()}`;
           friends.push({ id: newId, ...payload });
         }
-        renderDirectory();
-        renderFormSuggestions();
+        renderAll();
         closeFriendModal();
         showToast(id ? 'Đã cập nhật chiến hữu!' : 'Đã thêm chiến hữu!');
       } catch (_) {
@@ -2147,8 +2257,7 @@
             const res = await fetch(`${DB_URL}/friends/${id}.json`, { method: 'DELETE' });
             if (!res.ok) throw new Error();
             friends = friends.filter(item => item.id !== id);
-            renderDirectory();
-            renderFormSuggestions();
+            renderAll();
             showToast('Đã xóa chiến hữu', '🗑️');
           } catch (_) {
             showToast('Lỗi khi xóa chiến hữu', '❌');
@@ -2207,13 +2316,11 @@
         if (id) {
           const idx = places.findIndex(item => item.id === id);
           if (idx !== -1) places[idx] = { id, ...payload };
-          else places.push({ id, ...payload });
         } else {
           const newId = (data && data.name) ? data.name : `pl_${Date.now()}`;
           places.push({ id: newId, ...payload });
         }
-        renderDirectory();
-        renderFormSuggestions();
+        renderAll();
         closePlaceModal();
         showToast(id ? 'Đã cập nhật quán!' : 'Đã thêm quán!');
       } catch (_) {
@@ -2236,8 +2343,7 @@
             const res = await fetch(`${DB_URL}/places/${id}.json`, { method: 'DELETE' });
             if (!res.ok) throw new Error();
             places = places.filter(item => item.id !== id);
-            renderDirectory();
-            renderFormSuggestions();
+            renderAll();
             showToast('Đã xóa quán', '🗑️');
           } catch (_) {
             showToast('Lỗi khi xóa quán', '❌');
@@ -2248,156 +2354,7 @@
       );
     }
 
-    function changeMonth(delta) {
-      currentMonth.setMonth(currentMonth.getMonth() + delta);
-      renderOverview();
-    }
-
-    // ==================== RENDER ====================
-    function renderAll() {
-      document.getElementById('db-count-badge').textContent = `${parties.length} bữa`;
-      renderOverview();
-      renderHistory();
-      renderDirectory();
-      renderFormSuggestions();
-    }
-
-    function renderOverview() {
-      const y = currentMonth.getFullYear();
-      const m = currentMonth.getMonth();
-      document.getElementById('month-label').textContent = `Tháng ${String(m + 1).padStart(2, '0')}/${y}`;
-
-      const monthParties = parties.filter(p => {
-        if (!p.datetime) return false;
-        const d = new Date(p.datetime);
-        return d.getFullYear() === y && d.getMonth() === m;
-      });
-
-      const totalSpend = monthParties.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-      const totalDrinks = monthParties.reduce((s, p) => s + (Number(p.drinkQty) || 0), 0);
-
-      document.getElementById('stat-total-spend').textContent = formatVND(totalSpend);
-      document.getElementById('stat-party-count').textContent = monthParties.length;
-      document.getElementById('stat-drink-total').textContent = totalDrinks;
-      document.getElementById('budget-limit-display').textContent = formatVND(settings.monthlyBudget);
-
-      const pct = settings.monthlyBudget > 0 ? Math.round((totalSpend / settings.monthlyBudget) * 100) : 0;
-      const fill = document.getElementById('budget-progress');
-      fill.style.width = `${Math.min(100, pct)}%`;
-      fill.className = 'progress-fill' + (pct >= 100 ? ' danger' : pct >= 75 ? ' warn' : '');
-      document.getElementById('budget-status-text').textContent =
-        pct >= 100 ? `⚠️ Vượt hạn mức (${pct}%)` : pct >= 75 ? `⚡ Sắp chạm ngưỡng (${pct}%)` : `${pct}% hạn mức`;
-
-      // Weekday chart (T2 -> CN)
-      const dayCounts = [0, 0, 0, 0, 0, 0, 0];
-      monthParties.forEach(p => {
-        const jsDay = new Date(p.datetime).getDay();
-        const idx = jsDay === 0 ? 6 : jsDay - 1;
-        dayCounts[idx]++;
-      });
-      const maxC = Math.max(1, ...dayCounts);
-      const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-      document.getElementById('weekday-chart').innerHTML = dayCounts.map((c, i) => {
-        const h = c > 0 ? Math.max(16, Math.round((c / maxC) * 76)) : 6;
-        const cls = c > 0 && c === maxC ? 'peak' : c > 0 ? 'active' : '';
-        return `
-          <div class="bar-col">
-            <span class="bar-count ${c > 0 ? 'has-val' : ''}">${c}</span>
-            <div class="bar-rect ${cls}" style="height:${h}px"></div>
-            <span class="bar-label">${labels[i]}</span>
-          </div>
-        `;
-      }).join('');
-
-      // Top places
-      const placeMap = {};
-      parties.forEach(p => {
-        const name = (p.place || '').trim();
-        if (!name) return;
-        if (!placeMap[name]) placeMap[name] = { count: 0, total: 0 };
-        placeMap[name].count++;
-        placeMap[name].total += Number(p.amount) || 0;
-      });
-      const topPlaces = Object.entries(placeMap).sort((a, b) => b[1].count - a[1].count || b[1].total - a[1].total).slice(0, 5);
-      document.getElementById('top-places-list').innerHTML = topPlaces.length
-        ? topPlaces.map(([name, st], i) => `
-            <div class="rank-item">
-              <div class="rank-left">
-                <div class="rank-num">${i + 1}</div>
-                <div class="rank-info">
-                  <div class="rank-name">${escapeHTML(name)}</div>
-                  <div class="rank-meta">${st.count} lần ghé</div>
-                </div>
-              </div>
-              <div class="rank-val">${formatVND(st.total)}</div>
-            </div>
-          `).join('')
-        : `<div class="empty-state">Chưa có dữ liệu quán ruột</div>`;
-
-      // Top friends
-      const friendMap = {};
-      parties.forEach(p => {
-        if (!p.companions) return;
-        p.companions.split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
-          friendMap[name] = (friendMap[name] || 0) + 1;
-        });
-      });
-      const topFriends = Object.entries(friendMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      document.getElementById('top-friends-list').innerHTML = topFriends.length
-        ? topFriends.map(([name, count], i) => `
-            <div class="rank-item">
-              <div class="rank-left">
-                <div class="rank-num">${i + 1}</div>
-                <div class="rank-info">
-                  <div class="rank-name">${escapeHTML(name)}</div>
-                  <div class="rank-meta">Chiến hữu thân thiết</div>
-                </div>
-              </div>
-              <div class="rank-val">${count} bữa</div>
-            </div>
-          `).join('')
-        : `<div class="empty-state">Chưa có dữ liệu chiến hữu</div>`;
-    }
-
-    function renderHistory() {
-      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const sorted = [...parties].sort((a, b) => new Date(b.datetime || 0) - new Date(a.datetime || 0));
-      const filtered = q
-        ? sorted.filter(p =>
-            (p.place || '').toLowerCase().includes(q) ||
-            (p.occasion || '').toLowerCase().includes(q) ||
-            (p.companions || '').toLowerCase().includes(q)
-          )
-        : sorted;
-
-      const container = document.getElementById('history-list');
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state"><div class="empty-icon">🍻</div>Không tìm thấy bữa nhậu nào</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(p => `
-        <article class="party-card" onclick="openDetailModal('${p.id}')">
-          <div class="party-top">
-            <div>
-              <span class="party-tag">${escapeHTML(p.occasion || 'Khác')}</span>
-              <div class="party-place">${escapeHTML(formatPlaceDisplay(p))}</div>
-            </div>
-            <div class="party-amount">${formatVND(p.amount)}</div>
-          </div>
-          <div class="party-meta">
-            <span>📅 ${escapeHTML(formatDateDisplay(p.datetime))}</span>
-            <span>👥 ${escapeHTML(p.companions || '')}</span>
-          </div>
-          <div class="party-footer">
-            <span>🥴 ${escapeHTML(DRUNK_LABELS[p.drunkLevel] || '1 - Tỉnh táo')}</span>
-            <span>${p.drinkQty ? `${escapeHTML(p.drinkType || 'Bia')} • ${p.drinkQty}` : escapeHTML(p.payment || 'Chia đều (Campuchia)')}</span>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    // ==================== MODALS ====================
+    // ==================== MODALS: BỮA NHẬU ====================
     function toggleExtraFields() {
       const el = document.getElementById('extra-fields');
       const arrow = document.getElementById('extra-arrow');
@@ -2413,7 +2370,7 @@
       renderFormSuggestions();
 
       const pSelect = document.getElementById('f-place');
-      const casualNoteInput = document.getElementById('f-casual-note');
+      const detailInput = document.getElementById('f-place-detail');
 
       if (party) {
         document.getElementById('form-modal-title').textContent = 'Sửa bữa nhậu';
@@ -2421,16 +2378,26 @@
         document.getElementById('f-datetime').value = party.datetime || getLocalDatetimeString();
         document.getElementById('f-occasion').value = party.occasion || 'Khác';
         document.getElementById('f-companions').value = party.companions || '';
-        const savedName = (party.location || party.place || '').trim();
-        const existsInDir = Array.from(pSelect.options).some(o => o.value !== '__casual__' && o.value === savedName);
-        if (existsInDir) {
-          pSelect.value = savedName;
-          casualNoteInput.value = '';
+
+        const rawPlace = (party.place || '').trim();
+        let matchedPlace = '';
+        let detailText = (party.placeDetail || '').trim();
+        const exactMatch = places.find(pl => pl.name === rawPlace);
+        if (exactMatch) {
+          matchedPlace = exactMatch.name;
         } else {
-          pSelect.value = '__casual__';
-          casualNoteInput.value = party.casualPlaceNote || (savedName !== 'Quán vãng lai' ? savedName : '');
+          const m = rawPlace.match(/^(.*?)\s*\((.*)\)$/);
+          if (m) {
+            const baseMatch = places.find(pl => pl.name === m[1].trim());
+            if (baseMatch) {
+              matchedPlace = baseMatch.name;
+              if (!detailText) detailText = m[2].trim();
+            }
+          }
         }
-        toggleCasualPlaceField();
+        pSelect.value = matchedPlace || (places.length > 0 ? places[0].name : '');
+        detailInput.value = detailText;
+
         document.getElementById('f-amount').value = party.amount ? Number(party.amount).toLocaleString('en-US') : '';
         document.getElementById('f-payment').value = party.payment || 'Chia đều (Campuchia)';
         document.getElementById('f-debt').value = party.debt || 'Đã thanh toán';
@@ -2446,9 +2413,8 @@
         document.getElementById('form-modal-title').textContent = 'Thêm bữa nhậu mới';
         document.getElementById('edit-id').value = '';
         document.getElementById('f-datetime').value = getLocalDatetimeString();
-        pSelect.value = places.length > 0 ? places[0].name : '__casual__';
-        casualNoteInput.value = '';
-        toggleCasualPlaceField();
+        pSelect.value = places.length > 0 ? places[0].name : '';
+        detailInput.value = '';
       }
 
       document.getElementById('form-modal').classList.remove('hidden');
@@ -2463,16 +2429,15 @@
       if (!requireAuth()) return;
       const id = document.getElementById('edit-id').value || null;
       const selectedPlace = document.getElementById('f-place').value;
-      const isCasual = selectedPlace === '__casual__';
-      const casualPlaceNote = isCasual ? document.getElementById('f-casual-note').value.trim() : '';
-      const finalPlace = isCasual ? 'Quán vãng lai' : selectedPlace;
+      const detail = document.getElementById('f-place-detail').value.trim();
+      const finalPlace = detail ? `${selectedPlace} (${detail})` : selectedPlace;
+
       const payload = {
         datetime: document.getElementById('f-datetime').value,
         occasion: document.getElementById('f-occasion').value,
         companions: document.getElementById('f-companions').value.trim(),
         place: finalPlace,
-        location: finalPlace,
-        casualPlaceNote,
+        placeDetail: detail,
         amount: parseCurrency(document.getElementById('f-amount').value),
         payment: document.getElementById('f-payment').value,
         debt: document.getElementById('f-debt').value,
@@ -2492,7 +2457,7 @@
       const p = parties.find(item => item.id === id);
       if (!p) return;
 
-      document.getElementById('detail-title').textContent = formatPlaceDisplay(p);
+      document.getElementById('detail-title').textContent = p.place || 'Chi tiết bữa nhậu';
       const stars = '⭐'.repeat(Math.min(5, Math.max(1, Number(p.rating) || 4)));
 
       const rows = [
@@ -2518,9 +2483,7 @@
         </div>
       `).join('');
 
-      const footer = document.getElementById('detail-footer');
-      footer.classList.toggle('hidden', !isLoggedIn);
-
+      document.getElementById('detail-footer').classList.toggle('hidden', !isLoggedIn);
       document.getElementById('btn-detail-edit').onclick = () => {
         closeDetailModal();
         openFormModal(p);
@@ -2536,7 +2499,6 @@
           }
         );
       };
-
       document.getElementById('detail-modal').classList.remove('hidden');
     }
 
@@ -2559,11 +2521,6 @@
     function closeConfirmModal() {
       document.getElementById('confirm-modal').classList.add('hidden');
     }
-
-    // Export functions to window for inline onclick bindings
-    window.handleAuthClick = handleAuthClick;
-    window.openLoginModal = openLoginModal;
-    window.closeLoginModal = closeLoginModal;
 
     // ==================== BACKUP & SAMPLE ====================
     function exportDataJSON() {
@@ -2602,26 +2559,8 @@
           transport: 'Grab/Taxi',
           rating: 5,
           note: 'Nước lẩu ngon, phục vụ nhanh.'
-        },
-        {
-          datetime: getLocalDatetimeString(new Date(now.getTime() - 86400000 * 3)),
-          occasion: 'Gặp bạn cũ',
-          companions: 'Tuấn, Minh',
-          place: 'Quán Nướng Ngói Phố Cổ',
-          amount: 350000,
-          payment: 'Chia đều (Campuchia)',
-          debt: 'Đã thanh toán',
-          totalBill: 1050000,
-          drinkType: 'Bia hơi',
-          drinkQty: 4,
-          drunkLevel: 2,
-          hangover: 'Bình thường',
-          transport: 'Bạn chở về',
-          rating: 4,
-          note: 'Hơi đông vào cuối tuần.'
         }
       ];
-
       showLoading(true);
       try {
         for (const item of samples) {
